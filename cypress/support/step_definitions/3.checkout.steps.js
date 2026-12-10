@@ -44,3 +44,50 @@ Then('an error message containing {string} should be displayed on the checkout p
     .should('be.visible')
     .and('contain.text', expectedMessage);
 });
+
+// Required fields: every field is filled except the one under test
+When('the user submits the checkout information without the {string}', (omittedField) => {
+  const customer = {
+    firstName: faker.person.firstName(),
+    lastName: faker.person.lastName(),
+    postalCode: faker.location.zipCode()
+  };
+  delete customer[omittedField];
+
+  checkoutPage.fillCustomer(customer);
+  checkoutPage.clickContinue();
+});
+
+Then('the user should remain on the checkout information step', () => {
+  cy.url().should('include', '/checkout-step-one.html');
+});
+
+// Order overview: expected values come from the catalog fixture, never from the screen under test
+Then('the order overview should list exactly {string}', (expectedList) => {
+  const expectedNames = expectedList.split(',').map((name) => name.trim());
+  checkoutPage.getItemNames().should('deep.equal', expectedNames);
+});
+
+Then('the item total, tax and grand total should match the catalog prices', () => {
+  cy.fixture('products').then(({ products, taxRate }) => {
+    checkoutPage.getItemNames().then((names) => {
+      // Work in cents to avoid floating point drift
+      const expectedItemTotal = names.reduce((sum, name) => {
+        const product = Cypress._.find(products, { name });
+        expect(product, `catalog entry for "${name}"`).to.exist;
+        return sum + toCents(product.price);
+      }, 0);
+      const expectedTax = Math.round(expectedItemTotal * taxRate);
+
+      checkoutPage.getSummary().then(({ itemTotal, tax, total }) => {
+        expect(toCents(itemTotal), 'item total (cents)').to.eq(expectedItemTotal);
+        expect(toCents(tax), 'tax (cents)').to.eq(expectedTax);
+        expect(toCents(total), 'grand total (cents)').to.eq(expectedItemTotal + expectedTax);
+      });
+    });
+  });
+});
+
+function toCents(value) {
+  return Math.round(value * 100);
+}

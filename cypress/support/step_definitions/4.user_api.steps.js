@@ -90,3 +90,41 @@ When('the client sends a DELETE request to remove user {int}', (userId) => {
     url: `${baseUrl}/users/${userId}`
   }).as('apiResponse');
 });
+
+// ----------------------------------------
+// GET by id Scenarios
+// ----------------------------------------
+When('the client sends a GET request to fetch user {int}', (userId) => {
+  cy.request({
+    method: 'GET',
+    url: `${baseUrl}/users/${userId}`,
+    failOnStatusCode: false // The status is asserted explicitly by the next step
+  }).as('apiResponse');
+});
+
+Then('the response body should be a complete user with id {int}', (userId) => {
+  cy.get('@apiResponse').then((response) => {
+    expect(response.body).to.have.property('id', userId);
+    expect(response.body).to.include.all.keys('name', 'username', 'email', 'address', 'phone', 'website', 'company');
+    expect(response.body.email).to.match(/@/);
+  });
+});
+
+Then('the response body should be an empty object', () => {
+  cy.get('@apiResponse').then((response) => {
+    expect(response.body).to.deep.equal({});
+  });
+});
+
+// ----------------------------------------
+// PATCH Scenario
+// ----------------------------------------
+When('the client sends a PATCH request to update the username of user {int}', (userId) => {
+  dynamicUserData = { username: `${faker.internet.username()}_patch` };
+
+  cy.request({
+    method: 'PATCH',
+    url: `${baseUrl}/users/${userId}`,
+    body: dynamicUserData
+  }).as('apiResponse');
+});

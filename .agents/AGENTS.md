@@ -168,13 +168,15 @@ Obrigatório: (1) categoria; (2) evidência; (3) causa raiz provável (1 a 3 hip
 ### 2.3 Assinaturas de falha (Grep no log/erro)
 | Sintoma | Causa provável |
 |---|---|
-| (sem assinaturas registradas ainda) | |
+| `` `cy.visit()` failed trying to load ... 404: Not Found `` | rota interna do SauceDemo carregada direto: a SPA responde 404 e renderiza mesmo assim → `failOnStatusCode: false` (§4.1) |
+| `` `cy.screenshot()` timed out waiting `30000ms` `` + resto da feature skipped | hook de evidência do `afterEach` (`e2e.js`), não o cenário → `ROADMAP.md` P2-07 |
 
 ### 3.3 Mocks e intercepts `[R-MOCK]`
 - **Sem `cy.intercept`/mocks:** todos os testes (UI e API) batem em serviços reais — SauceDemo (demo público) e JSONPlaceholder (API pública fake, não persiste dados). Isso implica que testes de POST/PUT/DELETE no `4.user_api.feature` validam apenas o *shape* da resposta simulada pelo JSONPlaceholder, não persistência real. Não assuma idempotência de estado entre execuções.
 
 ### 3.5 Seletores e sincronização `[R-SEL]`
 - **Prioridade de seletores:** uso obrigatório de `[data-test="..."]` (padrão da aplicação-alvo SauceDemo) ou `[data-cy]`. Proibido o uso de seletores acoplados a classes CSS, hierarquia de DOM (`div > span:nth-child(2)`) ou texto visível instável.
+- **Exceção documentada (v4.0):** o menu lateral (react-burger-menu) não tem `data-test` → `#react-burger-menu-btn` e `.bm-menu-wrap`, só dentro de `5.InventoryPage.js`.
 - **Zero esperas mágicas:** `cy.wait(<ms>)` é proibido para sincronização de fluxo. Exceção documentada e única no repositório: `cypress/support/e2e.js` usa `cy.wait(300)` como estabilização de I/O antes da escrita de screenshot — isso não é sincronização de teste e não deve ser copiado como padrão para novos specs. Toda nova sincronização deve usar asserções sobre o DOM (`.should(...)`) ou aliases de rede (`cy.wait('@alias')`).
 
 ### 3.6 Anti-falso-positivo `[R-AFP]`
@@ -190,6 +192,10 @@ Obrigatório: (1) categoria; (2) evidência; (3) causa raiz provável (1 a 3 hip
 ## 4. Heurísticas do sistema `[R-UI]`
 ### 4.1 SauceDemo (UI)
 - **Sem `cy.session()`:** cada Background/step de login (`Given the user is logged in...`) refaz login via UI do zero a cada cenário. Não há cache de sessão. Isso é custo de performance conhecido, não um bug — não "otimizar" sem alinhar com o operador, pois pode mascarar regressões no fluxo de login.
+
+- **Rota interna responde 404 (2026-12-10, v4.0):** `cy.visit('/inventory.html')` sem sessão falha com `404: Not Found` porque o SauceDemo é SPA; a app renderiza e aplica o guard. Usar `loginPage.visitProtected(path)` (`failOnStatusCode: false`); nunca limpar cookies para "provar" logout — só `visitWithoutSession` limpa, e só no teste de acesso direto.
+- **Menu lateral (react-burger-menu):** a lib aplica `hidden` no menu fechado alguns ms após o load; clicar antes pode deixar o menu oculto (medido no Playwright/WebKit). `InventoryPage.logout()` espera `.bm-menu-wrap` com `hidden` antes do clique — asserção de estado, não espera fixa.
+- **Oráculo de catálogo:** `cypress/fixtures/products.json` (nome, preço, `taxRate`) é a fonte dos valores esperados de catálogo, ordenação e totais; cálculo em centavos. Produto novo no SauceDemo → atualizar a fixture, nunca ler o valor esperado da tela.
 
 ### 4.2 JSONPlaceholder (API)
 - API fake sem persistência: ver §3.3 `[R-MOCK]` e `PROJECT_CONTEXT.md` §8.

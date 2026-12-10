@@ -45,3 +45,13 @@ Feature: Authentication & Security Tests
   Scenario: Should reject inputs containing only white spaces
     When the user enters blank space payload "     "
     Then an error message should be visible on the login page
+
+  Scenario: Should reject a locked out user
+    When the user logs in as "locked_out_user" with the default password
+    Then an error message containing "Epic sadface: Sorry, this user has been locked out." should be displayed
+    And the user should not reach the inventory page
+
+  Scenario: Should block direct access to the inventory without a session
+    When the user opens "/inventory.html" directly without a session
+    Then an error message containing "Epic sadface: You can only access '/inventory.html' when you are logged in." should be displayed
+    And the login button should be visible

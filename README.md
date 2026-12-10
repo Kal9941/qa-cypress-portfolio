@@ -1,4 +1,4 @@
-# Cypress E2E Automation & Performance Portfolio (v3.0)
+# Cypress E2E Automation & Performance Portfolio (v4.0)
 
 <p align="left">
   <a href="https://github.com/Kal9941/qa-cypress-portfolio/actions/workflows/cypress.yml" target="_blank" style="text-decoration: none;">
@@ -24,10 +24,11 @@ This repository demonstrates a clean, production-grade test automation and perfo
 
 | Capability / Metric | Technical Implementation | Value Delivered |
 | :--- | :--- | :--- |
-| **Unified Coverage** | Web UI E2E + REST API CRUD + Load Testing | Complete quality lifecycle across functional and non-functional layers |
+| **Unified Coverage** | **35 BDD scenarios** (login 12 · inventory 5 · cart 6 · checkout 5 · REST API 7) + Load Testing | Complete quality lifecycle across functional and non-functional layers |
 | **BDD Architecture** | Gherkin `.feature` + Esbuild Preprocessor | High-speed compilation with clear human-readable business specs |
 | **Performance SLA** | **k6 load test engine** ($p95 < 500\text{ms}$, error $< 1\%$) | Continuous validation of API responsiveness and throughput limits |
 | **Dynamic Test Data** | `@faker-js/faker` synthetic data generation | Zero collision in checkout forms and mutation endpoints |
+| **Independent Oracles** | Product catalog fixture (`products.json`) | Prices, 8% tax, totals and sort orders are computed from the catalog, never read from the screen under test |
 | **Clean Observability** | Timestamped HTML reports + automatic UI screenshot hooks | Clean executive reporting without manual code clutter |
 | **AI Agent Governance** | Governed by `.agents/` Hot/Cold framework rules | Deterministic agent memory and circuit breaker discipline |
 
@@ -37,8 +38,8 @@ This repository demonstrates a clean, production-grade test automation and perfo
 
 For technical recruiters and SDET hiring managers reviewing code craft and structure:
 
-* **[cypress/pages/](cypress/pages/):** Strict Page Object Model implementations ([LoginPage.js](cypress/pages/1.LoginPage.js), [CartPage.js](cypress/pages/2.CartPage.js), [CheckoutPage.js](cypress/pages/3.CheckoutPage.js)) isolating `[data-test]` selectors from assertion logic.
-* **[cypress/e2e/](cypress/e2e/):** Gherkin BDD specifications covering Authentication ([1.login.feature](cypress/e2e/1.login.feature)), Cart state management ([2.cart.feature](cypress/e2e/2.cart.feature)), Checkout transactions ([3.checkout.feature](cypress/e2e/3.checkout.feature)), and full REST API lifecycle ([4.user_api.feature](cypress/e2e/4.user_api.feature)).
+* **[cypress/pages/](cypress/pages/):** Strict Page Object Model implementations ([LoginPage.js](cypress/pages/1.LoginPage.js), [CartPage.js](cypress/pages/2.CartPage.js), [CheckoutPage.js](cypress/pages/3.CheckoutPage.js), [InventoryPage.js](cypress/pages/5.InventoryPage.js)) isolating `[data-test]` selectors from assertion logic.
+* **[cypress/e2e/](cypress/e2e/):** Gherkin BDD specifications covering Authentication ([1.login.feature](cypress/e2e/1.login.feature)), Cart state management ([2.cart.feature](cypress/e2e/2.cart.feature)), Checkout transactions ([3.checkout.feature](cypress/e2e/3.checkout.feature)), full REST API lifecycle ([4.user_api.feature](cypress/e2e/4.user_api.feature)), and catalog sorting & logout ([5.inventory.feature](cypress/e2e/5.inventory.feature)).
 * **[performance/user_api_load.js](performance/user_api_load.js):** k6 performance scenario evaluating API throughput and enforcing strict response-time SLA thresholds.
 * **[cypress/support/e2e.js](cypress/support/e2e.js):** Global test harness managing automated screenshot capture on successful UI runs and test isolation hooks.
 * **[cypress/e2e/v1_legacy/](cypress/e2e/v1_legacy/):** Preserved traditional JavaScript Cypress specs (`.cy.js`) demonstrating architectural evolution from v1.0 to v3.0 BDD.
@@ -50,10 +51,11 @@ For technical recruiters and SDET hiring managers reviewing code craft and struc
 * **Behavior-Driven Development (BDD):** Feature scenarios written in Gherkin (`.feature`) using `@badeball/cypress-cucumber-preprocessor`, bridging technical specifications with business domain rules.
 * **API Performance & Load Testing:** Integrated **k6** engine executing load scenarios against REST endpoints, measuring response times, throughput, and evaluating strict SLA thresholds ($p(95) < 500\text{ms}$, error rate $< 1\%$).
 * **Dynamic Test Data Generation:** Integration with `@faker-js/faker` for non-deterministic test data (names, emails, postal codes, usernames) across UI checkout forms and API mutation payloads (`POST`/`PUT`).
-* **Authentication & Security Module:** Validates successful logins, locked/invalid credentials, empty inputs, edge cases, and security injection vectors (SQL Injection, XSS, payload length limits).
-* **E-Commerce Cart Module:** Validates adding/removing single and multiple items, badge counter state synchronization, and button state toggling.
-* **End-to-End Checkout Module:** Validates complete e-commerce flow from catalog selection to order placement and form validation errors.
-* **REST API CRUD Module:** Full HTTP verb coverage (`GET`, `POST`, `PUT`, `DELETE`), response status codes, payload structures, headers, and state passing using Cypress aliases (`@apiResponse`).
+* **Authentication & Security Module (12):** Validates successful logins, locked out and invalid credentials, empty inputs, the direct-access guard on protected pages, and security injection vectors (SQL Injection, XSS, payload length limits).
+* **Inventory Module (5):** Validates the full product catalog against a fixture oracle, price and name sorting, and logout with proof that the session is really gone.
+* **E-Commerce Cart Module (6):** Validates adding/removing single and multiple items, badge counter state synchronization, button state toggling, and cart persistence across a page reload.
+* **End-to-End Checkout Module (5):** Validates the complete multi-item flow to order placement, item total / 8% tax / grand total against the catalog (in cents), and each required field.
+* **REST API CRUD Module (7):** Full HTTP verb coverage (`GET` list and by id, `POST`, `PUT`, `PATCH`, `DELETE`), the `404` path for an unknown user, response status codes, payload structures, headers, and state passing using Cypress aliases (`@apiResponse`).
 * **Page Object Model (POM):** Clean separation of DOM element locators and page interaction mechanisms from assertion logic.
 * **Global Evidence Lifecycle:** Automated `afterEach` hook capturing viewport evidence for passed UI tests without polluting spec code with manual `cy.screenshot()` invocations.
 * **Automated ISO Timestamped Reporting:** Generates clean HTML/JUnit reports with ISO 8601 timestamps (`report_YYYY-MM-dd_HH-mm-ss`), visual charts, and embedded screenshots archived in GitHub Actions artifacts.
@@ -86,12 +88,14 @@ For technical recruiters and SDET hiring managers reviewing code craft and struc
 │   │   ├── 1.login.feature        # BDD Authentication & Security Features
 │   │   ├── 2.cart.feature         # BDD Shopping Cart Features
 │   │   ├── 3.checkout.feature     # BDD End-to-End Checkout Features
-│   │   └── 4.user_api.feature     # BDD REST API Integration Features
+│   │   ├── 4.user_api.feature     # BDD REST API Integration Features
+│   │   └── 5.inventory.feature    # BDD Catalog, Sorting & Logout Features
 │   ├── pages/                     # Page Object Model (POM) Locator & Action Classes
 │   │   ├── 1.LoginPage.js
 │   │   ├── 2.CartPage.js
-│   │   └── 3.CheckoutPage.js
-│   ├── fixtures/                  # Static Test Data Fixtures
+│   │   ├── 3.CheckoutPage.js
+│   │   └── 5.InventoryPage.js
+│   ├── fixtures/                  # Product catalog oracle (products.json)
 │   ├── reports/                   # Generated Execution Reports & HTML Assets
 │   └── support/                   # Step Definitions & Framework Extensions
 │       ├── step_definitions/      # Gherkin Step Definitions mapping to UI/API actions
@@ -199,6 +203,9 @@ cypress/reports/html/
 * [x] **v1.0 — Architecture Foundation:** Complete Web E2E & REST API coverage with Page Object Model (POM) and GitHub Actions CI/CD.
 * [x] **v2.0 — BDD & Dynamic Data:** Migration to Gherkin syntax (`.feature`) using Cucumber, Esbuild compilation, dynamic data with Faker.js, and clean reporting.
 * [x] **v3.0 — Performance & Maturity:** Integration of k6 performance scripts, SLA thresholds, legacy preservation, and enterprise documentation.
+* [x] **v4.0 — Coverage Parity & Agent Governance:** 35 BDD scenarios matching the functional coverage of the Playwright counterpart (`playwright-e2e-portfolio`), catalog-based oracles, and the `.agents/` base migrated to the Agents Context Framework.
+
+Release notes for each version: [GitHub Releases](https://github.com/Kal9941/qa-cypress-portfolio/releases).
 
 ---
 

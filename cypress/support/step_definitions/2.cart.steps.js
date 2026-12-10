@@ -1,6 +1,7 @@
 import { Given, When, Then } from '@badeball/cypress-cucumber-preprocessor';
 import loginPage from '../../pages/1.LoginPage';
 import cartPage from '../../pages/2.CartPage';
+import inventoryPage from '../../pages/5.InventoryPage';
 
 // Background
 Given('the user is logged in and on the inventory page', () => {
@@ -59,4 +60,22 @@ Then('the button for the backpack should change back to "Add to cart"', () => {
   cy.get('[data-test="add-to-cart-sauce-labs-backpack"]')
     .should('be.visible')
     .and('have.text', 'Add to cart');
+});
+
+// Catalog-driven steps: the product name is resolved to its slug through the catalog fixture
+When('the user adds {string} to the cart', (productName) => {
+  cy.fixture('products').then(({ products }) => {
+    const slug = Cypress._.findKey(products, { name: productName });
+    expect(slug, `catalog entry for "${productName}"`).to.be.a('string');
+    inventoryPage.addToCart(slug);
+  });
+});
+
+When('the user reloads the page', () => {
+  cy.reload();
+});
+
+Then('the cart should list exactly {string}', (expectedList) => {
+  const expectedNames = expectedList.split(',').map((name) => name.trim());
+  cartPage.getItemNames().should('deep.equal', expectedNames);
 });

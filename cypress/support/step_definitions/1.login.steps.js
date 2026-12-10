@@ -68,3 +68,20 @@ When('the user enters blank space payload {string}', (payload) => {
 Then('an error message should be visible on the login page', () => {
   loginPage.elements.errorMessage().should('be.visible');
 });
+
+// Alternative users & access guard
+When('the user logs in as {string} with the default password', (username) => {
+  loginPage.login(username, Cypress.env('DEFAULT_PASSWORD'));
+});
+
+Then('the user should not reach the inventory page', () => {
+  cy.url().should('not.include', '/inventory.html');
+});
+
+When('the user opens {string} directly without a session', (path) => {
+  loginPage.visitWithoutSession(path);
+});
+
+Then('the login button should be visible', () => {
+  loginPage.elements.loginButton().should('be.visible');
+});
