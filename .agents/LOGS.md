@@ -11,7 +11,7 @@
 ## 2. Log Executivo de Entregas (mais recente primeiro)
 > Item entregue do backlog vira ≤ 3 linhas aqui (data, PR, resultado, o que cobre) — `AGENTS.md` `[R-SYNC]`.
 - 2026-12-10 · **v4.0.0** · paridade funcional com `playwright-e2e-portfolio`: 21 → 35 cenários BDD (+2 login, +5 `5.inventory`, +1 cart, +3 checkout, +3 API), oráculo `fixtures/products.json`, `5.InventoryPage.js`. Entregues P0-01 (checkout multi-item), P1-01 (campos obrigatórios parciais), P2-05 (`example.json` removido); P1-03 parcial (`locked_out_user`).
-- 2026-12-10 · Releases por commit: tags `v1.0.0` (`faf4a90`), `v2.0.0` (`9d7a49e`), `v3.0.0` (`1fa1fda`) e GitHub Releases com notas derivadas do `git log` entre tags; `v4.0.0` após o merge.
+- 2026-12-10 · Releases por commit: tags `v1.0.0` (`faf4a90`), `v2.0.0` (`9d7a49e`), `v3.0.0` (`1fa1fda`) e `v4.0.0` (`e0783e5`, merge do PR #3; CI 35/35) com GitHub Releases e notas derivadas do `git log` entre tags.
 - 2026-12-10 · Migração de `.agents/` para o Agents Context Framework (ACF), padrão do `cypress-enterprise-suite`: quente/frio com `<!-- fim-quente -->`, Mapa de leitura, âncoras `[R-*]`/`[F-*]`, backlog em tabela + §5, `LOGS.md`, skills genéricas em `.agents/skills/` e `npm run docs:lint`.
 - 2026-09-26 · Inicialização da estrutura de inteligência `.agents/` (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`) via varredura técnica completa do repositório.
 - (histórico, ver README) · v3.0 — Integração de scripts de performance k6, thresholds de SLA, preservação da suíte legada, documentação enterprise.
