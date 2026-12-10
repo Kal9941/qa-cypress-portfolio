@@ -1,8 +1,8 @@
 # Cypress E2E Automation & Performance Portfolio (v3.0)
 
 <p align="left">
-  <a href="https://github.com/Kal9941/qa-cypress-portifolio/actions/workflows/cypress.yml" target="_blank" style="text-decoration: none;">
-    <img src="https://img.shields.io/github/actions/workflow/status/Kal9941/qa-cypress-portifolio/cypress.yml?branch=main&label=Cypress%20Tests%20Pipeline&logo=github&style=for-the-badge" alt="Cypress Tests Pipeline Status" />
+  <a href="https://github.com/Kal9941/qa-cypress-portfolio/actions/workflows/cypress.yml" target="_blank" style="text-decoration: none;">
+    <img src="https://img.shields.io/github/actions/workflow/status/Kal9941/qa-cypress-portfolio/cypress.yml?branch=main&label=Cypress%20Tests%20Pipeline&logo=github&style=for-the-badge" alt="Cypress Tests Pipeline Status" />
   </a>
   <img src="https://img.shields.io/badge/Node.js-v18%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js Version" />
   <img src="https://img.shields.io/badge/Cypress-v13%2B-17202C?style=for-the-badge&logo=cypress&logoColor=white" alt="Cypress Version" />
@@ -12,7 +12,7 @@
 </p>
 
 > **How to trigger a new execution in GitHub Actions:**
-> 1. Click the status badge above to go directly to the **[Actions/Cypress E2E Tests Pipeline](https://github.com/Kal9941/qa-cypress-portifolio/actions/workflows/cypress.yml)** tab.
+> 1. Click the status badge above to go directly to the **[Actions/Cypress E2E Tests Pipeline](https://github.com/Kal9941/qa-cypress-portfolio/actions/workflows/cypress.yml)** tab.
 > 2. On the right side of the page, click the **Run workflow** button.
 > 3. Select the target branch (`main`) and confirm by clicking **Run workflow**.
 
@@ -121,8 +121,8 @@ winget install k6 --source winget
 ### 2. Install Dependencies
 Clone the repository and install required npm packages:
 ```bash
-git clone https://github.com/Kal9941/qa-cypress-portifolio.git
-cd qa-cypress-portifolio
+git clone https://github.com/Kal9941/qa-cypress-portfolio.git
+cd qa-cypress-portfolio
 npm install
 ```
 
