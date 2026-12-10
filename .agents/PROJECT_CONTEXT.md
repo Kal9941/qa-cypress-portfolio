@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Contexto Mestre de Arquitetura e Domínio · QA Cypress Portfolio
 
-> **Atualizado:** 2026-12-10 (última varredura factual do inventário: 2026-12-10, `L:` conferido por Grep) · Versão do projeto: `v3.0.0` (`package.json`) · Regras de trabalho: `AGENTS.md` · Status e backlog: `ROADMAP.md` · Histórico: `LOGS.md`.
+> **Atualizado:** 2026-12-10 (última varredura factual do inventário: 2026-12-10, `L:` conferido por Grep) · Versão do projeto: `v4.0.0` (`package.json`) · Regras de trabalho: `AGENTS.md` · Status e backlog: `ROADMAP.md` · Histórico: `LOGS.md`.
 > **Como ler:** quente até `<!-- fim-quente -->` (§1–§5) mais o §10.0 `[QUENTE]`; o resto é frio, aberto sob demanda pelo **Mapa** abaixo. Numeração preservada.
 
 ## Mapa de leitura sob demanda
@@ -28,13 +28,14 @@ Contagem estrita de blocos `Scenario` (BDD) e `it()` (legado):
 
 | Suíte / Arquivo | Qtd | Escopo | Observações |
 |---|---|---|---|
-| `1.login.feature` | 10 | Autenticação/Segurança | BDD ativo |
-| `2.cart.feature` | 5 | Carrinho | BDD ativo |
-| `3.checkout.feature` | 2 | Checkout | BDD ativo |
-| `4.user_api.feature` | 4 | API REST `/users` | BDD ativo |
-| **Subtotal BDD (executado por `npm test`)** | **21** | | |
-| `v1_legacy/*.cy.js` (4 arquivos) | 21 | espelho 1:1 do BDD | excluído do run padrão por `excludeSpecPattern` |
-| **Total no repositório** | **42** | | |
+| `1.login.feature` | 12 | Autenticação/Segurança | BDD ativo |
+| `2.cart.feature` | 6 | Carrinho | BDD ativo |
+| `3.checkout.feature` | 5 | Checkout | BDD ativo |
+| `4.user_api.feature` | 7 | API REST `/users` | BDD ativo |
+| `5.inventory.feature` | 5 | Catálogo, ordenação, logout | BDD ativo |
+| **Subtotal BDD (executado por `npm test`)** | **35** | | paridade funcional com `playwright-e2e-portfolio` (login 12 · inventory 5 · cart 6 · checkout 5 · API 7) |
+| `v1_legacy/*.cy.js` (4 arquivos) | 21 | espelho 1:1 dos 21 cenários da v2/v3 | excluído do run padrão por `excludeSpecPattern` |
+| **Total no repositório** | **56** | | |
 
 Estado atual de exceções (desativados, `.only`/`.skip`): ver `ROADMAP.md` §1. Histórico: `LOGS.md` §1.
 
@@ -52,16 +53,19 @@ Estado atual de exceções (desativados, `.only`/`.skip`): ver `ROADMAP.md` §1.
 ```text
 cypress/
 ├── e2e/
-│   ├── 1.login.feature          # BDD — Autenticação & Segurança (10 cenários)
-│   ├── 2.cart.feature           # BDD — Carrinho de compras (5 cenários)
-│   ├── 3.checkout.feature       # BDD — Fluxo de checkout (2 cenários)
-│   ├── 4.user_api.feature       # BDD — CRUD REST API (4 cenários)
+│   ├── 1.login.feature          # BDD — Autenticação & Segurança (12 cenários)
+│   ├── 2.cart.feature           # BDD — Carrinho de compras (6 cenários)
+│   ├── 3.checkout.feature       # BDD — Fluxo de checkout (5 cenários)
+│   ├── 4.user_api.feature       # BDD — CRUD REST API (7 cenários)
+│   ├── 5.inventory.feature      # BDD — Catálogo, ordenação e logout (5 cenários)
 │   └── v1_legacy/                # Specs .cy.js tradicionais — EXCLUÍDAS do run padrão
 ├── pages/                        # Page Object Model — locators + ações de UI
 │   ├── 1.LoginPage.js
 │   ├── 2.CartPage.js
-│   └── 3.CheckoutPage.js
-├── fixtures/                     # Fixtures estáticas (apenas example.json boilerplate, não utilizado)
+│   ├── 3.CheckoutPage.js
+│   └── 5.InventoryPage.js        # catálogo, ordenação, menu lateral/logout
+├── fixtures/
+│   └── products.json             # Oráculo do catálogo (nome, preço, taxRate 0.08)
 ├── reports/                      # Relatórios gerados (html/ Mochawesome, junit/ JUnit XML) — não versionar conteúdo gerado
 ├── screenshots/                  # Evidências de execução (PASS-*.png), geradas pelo hook global
 └── support/
@@ -71,7 +75,8 @@ cypress/
         ├── 1.login.steps.js
         ├── 2.cart.steps.js
         ├── 3.checkout.steps.js
-        └── 4.user_api.steps.js
+        ├── 4.user_api.steps.js
+        └── 5.inventory.steps.js
 
 performance/
 └── user_api_load.js              # Script k6 — load test do endpoint /users
@@ -82,7 +87,7 @@ scripts/
 .agents/                          # Base de conhecimento para agentes (ACF) + skills genéricas
 ```
 
-Regras de mapeamento arquivo-a-arquivo: cada `N.<nome>.feature` corresponde a `N.<nome>.steps.js` e, quando aplicável, a `N.<nome>Page.js`. A numeração de prefixo (`1.`, `2.`, `3.`, `4.`) reflete ordem de dependência funcional (login → carrinho → checkout → API), não ordem alfabética arbitrária — preservar ao criar novos arquivos.
+Regras de mapeamento arquivo-a-arquivo: cada `N.<nome>.feature` corresponde a `N.<nome>.steps.js` e, quando aplicável, a `N.<nome>Page.js`. A numeração de prefixo (`1.`, `2.`, `3.`, `4.`) reflete ordem de dependência funcional (login → carrinho → checkout → API), não ordem alfabética arbitrária — preservar ao criar novos arquivos. `5.inventory` (v4.0) entrou no fim para não renumerar arquivos citados nos docs; `4.user_api` não tem Page Object, por isso não existe `4.*Page.js`.
 
 ---
 
@@ -109,6 +114,8 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 
 **Estratégia de autenticação:** login via UI, refeito a cada cenário através do step `Given the user is logged in and on the inventory page` (`cypress/support/step_definitions/2.cart.steps.js:6`). **Não há uso de `cy.session()`** — nenhuma sessão é cacheada entre testes.
 
+**Oráculos independentes (v4.0):** preços, imposto de 8%, totais e ordenações são calculados a partir de `cypress/fixtures/products.json` (em centavos), nunca lidos da tela sob teste.
+
 **Mocks/Intercepts:** não há uso de `cy.intercept` no repositório. Todos os testes de UI e API atingem serviços reais/públicos (sem stubbing de rede).
 
 **Ferramenta de performance:** k6 (`performance/user_api_load.js`), executado fora do Cypress via `npm run test:performance`, com thresholds de SLA (`p95 < 500ms`, taxa de erro `< 1%`).
@@ -123,10 +130,15 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 
 ## 6. Regras de Negócio e Domínio
 ### SauceDemo
-- (sem regras registradas ainda — só o que foi medido/confirmado)
+- Erros de login têm o prefixo `Epic sadface:`; usuário é validado antes da senha. (2026-12-10)
+- Página protegida sem sessão redireciona para `/` com `Epic sadface: You can only access '<path>' when you are logged in.` (2026-12-10)
+- Checkout exige first name, last name e postal code, validados nessa ordem (`Error: <Campo> is required`). (2026-12-10)
+- Imposto = 8% do item total, arredondado em centavos; total = item total + imposto. Backpack + Bike Light: 39.98 · 3.20 · 43.18. (2026-12-10)
+- Carrinho persiste após reload (estado no `localStorage`). (2026-12-10)
+- SPA: carga direta de rota interna (`/inventory.html`) responde HTTP **404** e a app ainda renderiza e aplica o guard — `cy.visit` precisa de `failOnStatusCode: false` (`AGENTS.md` §4.1). (2026-12-10)
 
 ## 7. Permissões e Acessos
-- Só `standard_user` é exercitado hoje (via `CURRENT_USER`). Usuários alternativos documentados pelo SauceDemo (`locked_out_user`, `problem_user`, `performance_glitch_user`) não têm cobertura — `ROADMAP.md` P1-03.
+- `standard_user` (base, via `CURRENT_USER`) e `locked_out_user` (rejeitado no login: `Epic sadface: Sorry, this user has been locked out.`, `1.login.feature:49`). Sem cobertura ainda: `problem_user`, `performance_glitch_user`, `error_user`, `visual_user` — `ROADMAP.md` P1-03.
 
 ## 8. Contratos por Rota / Interface `[ROTA]`
 > Base: `https://jsonplaceholder.typicode.com` (hardcoded em `4.user_api.steps.js`). Respostas simuladas, sem persistência (`AGENTS.md` §3.3).
@@ -134,8 +146,11 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 | `[ROTA]` | Contrato validado hoje | Origem |
 |---|---|---|
 | `GET /users` | status 200; body array não vazio; `[0]` tem `id` e `name` | `4.user_api.feature:6` |
+| `GET /users/{id}` | status 200 (`id` = 1); usuário completo (`name`, `username`, `email`, `address`, `phone`, `website`, `company`) | `4.user_api.feature:25` |
+| `GET /users/{id}` inexistente | status 404 (`id` = 999999); body `{}` | `4.user_api.feature:30` |
 | `POST /users` | status 201; body ecoa `name`/`username` enviados (Faker) e traz `id` | `4.user_api.feature:11` |
 | `PUT /users/{id}` | status 200 (`id` = 1); body reflete o `username` enviado | `4.user_api.feature:16` |
+| `PATCH /users/{id}` | status 200 (`id` = 1); devolve o usuário completo com o `username` novo (merge) | `4.user_api.feature:35` |
 | `DELETE /users/{id}` | status 200 (`id` = 1); body não validado | `4.user_api.feature:21` |
 
 ## 9. Performance (k6)
@@ -147,10 +162,11 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 ### 10.0 Índice `[QUENTE]`
 | Arquivo · grupo | Identificadores | Qtd | Área | Rotas · PR |
 |---|---|---|---|---|
-| `1.login.feature` | §10.1 | 10 | Autenticação & Segurança | SauceDemo login → `/inventory.html` |
-| `2.cart.feature` | §10.2 | 5 | Carrinho & badge | SauceDemo inventário/carrinho |
-| `3.checkout.feature` | §10.3 | 2 | Checkout | SauceDemo checkout |
-| `4.user_api.feature` | §10.4 | 4 | API REST | `GET/POST/PUT/DELETE /users` |
+| `1.login.feature` | §10.1 | 12 | Autenticação & Segurança | SauceDemo login → `/inventory.html` |
+| `2.cart.feature` | §10.2 | 6 | Carrinho & badge | SauceDemo inventário/carrinho |
+| `3.checkout.feature` | §10.3 | 5 | Checkout | SauceDemo checkout |
+| `4.user_api.feature` | §10.4 | 7 | API REST | `GET/POST/PUT/PATCH/DELETE /users` |
+| `5.inventory.feature` | §10.6 | 5 | Catálogo, ordenação, logout | SauceDemo inventário |
 | `v1_legacy/*.cy.js` | §10.5 | 21 | espelho legado (fora do `npm test`) | idem |
 
 ### 10.1 `1.login.feature` — Authentication & Security Tests
@@ -166,6 +182,8 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 | 8 | L:37 | Should prevent XSS attacks and render script tags as plain text | Ativo |
 | 9 | L:41 | Should handle excessively long input payloads gracefully | Ativo |
 | 10 | L:45 | Should reject inputs containing only white spaces | Ativo |
+| 11 | L:49 | Should reject a locked out user | Ativo |
+| 12 | L:54 | Should block direct access to the inventory without a session | Ativo |
 
 ### 10.2 `2.cart.feature` — Shopping Cart & Badge Management Tests
 | # | Local | Nome | Status |
@@ -175,12 +193,18 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 | 3 | L:22 | Should increment cart badge count accurately when adding multiple items | Ativo |
 | 4 | L:27 | Should toggle button state to "Remove" after adding an item to the cart | Ativo |
 | 5 | L:31 | Should remove an item directly from the inventory page and restore the Add to Cart button | Ativo |
+| 6 | L:37 | Should keep the cart after a page reload | Ativo |
 
 ### 10.3 `3.checkout.feature` — Checkout Journey Tests
+> Background (v4.0): backpack + bike light no carrinho.
+
 | # | Local | Nome | Status |
 |---|---|---|---|
-| 1 | L:11 | Should complete a purchase successfully from cart to order confirmation | Ativo |
-| 2 | L:16 | Should display an error message when submitting empty personal info in checkout | Ativo |
+| 1 | L:12 | Should complete a purchase successfully from cart to order confirmation | Ativo |
+| 2 | L:17 | Should display an error message when submitting empty personal info in checkout | Ativo |
+| 3 | L:21 | Should calculate item total, 8% tax and grand total correctly | Ativo |
+| 4 | L:26 | Should require the last name before continuing | Ativo |
+| 5 | L:31 | Should require the postal code before continuing | Ativo |
 
 ### 10.4 `4.user_api.feature` — REST API - Users Endpoint Tests
 | # | Local | Nome | Status |
@@ -189,6 +213,9 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 | 2 | L:11 | Should create a new user successfully (POST) | Ativo |
 | 3 | L:16 | Should update user information successfully (PUT) | Ativo |
 | 4 | L:21 | Should delete a user successfully (DELETE) | Ativo |
+| 5 | L:25 | Should fetch a single user by id (GET) | Ativo |
+| 6 | L:30 | Should return 404 for a user that does not exist (GET) | Ativo |
+| 7 | L:35 | Should partially update a user and keep the other fields (PATCH) | Ativo |
 
 ### 10.5 `v1_legacy/*.cy.js` — suíte legada (excluída do run padrão via `excludeSpecPattern`)
 | Arquivo | Local | Nome | Status |
@@ -214,3 +241,12 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 | `4.user_api.cy.js` | L:18 | should create a new user successfully (POST) | Ativo (Legado) |
 | `4.user_api.cy.js` | L:40 | should update user information successfully (PUT) | Ativo (Legado) |
 | `4.user_api.cy.js` | L:60 | should delete a user successfully (DELETE) | Ativo (Legado) |
+
+### 10.6 `5.inventory.feature` — Inventory Catalog, Sorting & Session Tests
+| # | Local | Nome | Status |
+|---|---|---|---|
+| 1 | L:9 | Should list the full product catalog | Ativo |
+| 2 | L:12 | Should sort products by price from low to high | Ativo |
+| 3 | L:16 | Should sort products by price from high to low | Ativo |
+| 4 | L:20 | Should sort products by name from Z to A | Ativo |
+| 5 | L:24 | Should log out and return to the login page | Ativo |

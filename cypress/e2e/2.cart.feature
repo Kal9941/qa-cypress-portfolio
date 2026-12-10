@@ -33,3 +33,11 @@ Feature: Shopping Cart & Badge Management Tests
     And the user removes the backpack from the inventory page
     Then the cart badge should not exist
     And the button for the backpack should change back to "Add to cart"
+
+  Scenario: Should keep the cart after a page reload
+    When the user adds the backpack to the cart
+    And the user adds "Sauce Labs Onesie" to the cart
+    And the user reloads the page
+    Then the cart badge should display "2"
+    When the user opens the cart
+    Then the cart should list exactly "Sauce Labs Backpack, Sauce Labs Onesie"

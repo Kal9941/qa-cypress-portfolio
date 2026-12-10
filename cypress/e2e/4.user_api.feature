@@ -21,3 +21,19 @@ Feature: REST API - Users Endpoint Tests
   Scenario: Should delete a user successfully (DELETE)
     When the client sends a DELETE request to remove user 1
     Then the response status code should be 200
+
+  Scenario: Should fetch a single user by id (GET)
+    When the client sends a GET request to fetch user 1
+    Then the response status code should be 200
+    And the response body should be a complete user with id 1
+
+  Scenario: Should return 404 for a user that does not exist (GET)
+    When the client sends a GET request to fetch user 999999
+    Then the response status code should be 404
+    And the response body should be an empty object
+
+  Scenario: Should partially update a user and keep the other fields (PATCH)
+    When the client sends a PATCH request to update the username of user 1
+    Then the response status code should be 200
+    And the response body should be a complete user with id 1
+    And the response body should reflect the updated username

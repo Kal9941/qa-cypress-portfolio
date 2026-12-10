@@ -1,6 +1,6 @@
 {
   "name": "qa-cypress-portfolio",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "Cypress E2E Automation & Performance Portfolio",
   "main": "index.js",
   "scripts": {
