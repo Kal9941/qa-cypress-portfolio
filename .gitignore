@@ -11,4 +11,11 @@ cypress/reports/
 cypress/results/
 
 #vscode settings
-.vscode/    
+.vscode/
+
+# Local environment (see .env.example)
+.env
+.env.local
+
+# AI agent session artifacts (governance lives in .agents/)
+.claude/
