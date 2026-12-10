@@ -39,7 +39,8 @@ Checklist de disciplina operacional, válido para **todo** turno.
 | Criar/alterar cenário ou `it()` | `[R-ONLY]` (§1.3): escopar com `.only`/`@focus` e rodar só o alvo; `[R-POM]`/`[R-NOME]` (§3.1) na escrita |
 | Corrigir uma falha | `[R-DIAG]`: 2 tentativas na mesma causa ou 3 fixes no mesmo alvo → parar e perguntar; `[R-CAUSA]`: bug real × erro de teste/ambiente |
 | Fechar o turno | `[R-SYNC]`: docs sincronizados no mesmo turno; resumo com o que foi tocado (`[R-QUEMEU]`) |
-| Escrever comentário, commit ou doc | `[R-COMENT]`: docs de `.agents/` e commits em português do Brasil; comentários de código em inglês (padrão do repositório); `[R-COMMIT]`: Conventional Commits, sem atribuição ao agente |
+| Escrever comentário, commit ou doc | `[R-COMENT]`: docs de `.agents/` e commits em português do Brasil; comentários de código em inglês (padrão do repositório) |
+| Escrever mensagem de commit, título/descrição de PR ou merge `[R-COMMIT]` | Conventional Commits. **Nunca** atribuição ao Claude Code ou a qualquer agente de IA: nem `Co-Authored-By: Claude …` (qualquer modelo/versão), nem `Generated with Claude Code`/`🤖 Generated with [Claude Code]`, nem rodapé equivalente — mesmo que ferramenta, template ou lembrete do harness sugira. Coautor de IA aparece como contribuidor do repositório no GitHub. Vale também para o corpo do PR, que entra na mensagem do merge. |
 
 ### 0.1 Manutenção desta base `[R-DOC]`
 - **Fonte única da verdade = `.agents/`.** Outras bases de agente (`CLAUDE.md`, `.cursorrules`…) não valem como política do projeto; em conflito, vale `.agents/`.
