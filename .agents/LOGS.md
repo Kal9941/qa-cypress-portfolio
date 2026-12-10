@@ -1,0 +1,19 @@
+# LOGS.md — Changelog de Validações e Entregas · QA Cypress Portfolio
+
+> **Só escrita:** nunca é lido na abertura da sessão; consultar por `Grep` de issue, PR, arquivo (`2.cart.feature`, `P1-04`) ou data. Regras de escrita em `AGENTS.md` §0.1 `[R-DOC]` e §6.2.
+> **Gatilhos de leitura (Mapa do `AGENTS.md`):** (1) operador citou issue/PR → `Grep` pelo número antes de agir: já validada? parcialmente coberta? (2) `[F-CRIAR]` passo 1 → item removido/descartado de propósito não é recriado; (3) item documentado como validado está quebrando → em que data e como foi validado, com que ressalva; (4) pergunta sobre o que foi feito numa issue/sessão; (5) `atualiza-context` antes de escrever → completar a entrada existente, não duplicar.
+
+## 1. Validações e incrementos
+> Uma linha por evento, mais recente primeiro: `- <AAAA-MM-DD> (<sessão>) · <arquivo/identificadores> · Issue/PR · resultado`.
+- 2026-12-10 · `.agents/` · inventário revarrido por Grep: 21 `Scenario` + 21 `it()`, todos os `L:` conferem; 0 `.only`/`.skip`/`@focus`; P1-04 corrigido (linha 45 de `2.cart.steps.js` não tem mais `cy.get`).
+
+## 2. Log Executivo de Entregas (mais recente primeiro)
+> Item entregue do backlog vira ≤ 3 linhas aqui (data, PR, resultado, o que cobre) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-10 · Migração de `.agents/` para o Agents Context Framework (ACF), padrão do `cypress-enterprise-suite`: quente/frio com `<!-- fim-quente -->`, Mapa de leitura, âncoras `[R-*]`/`[F-*]`, backlog em tabela + §5, `LOGS.md`, skills genéricas em `.agents/skills/` e `npm run docs:lint`.
+- 2026-09-26 · Inicialização da estrutura de inteligência `.agents/` (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`) via varredura técnica completa do repositório.
+- (histórico, ver README) · v3.0 — Integração de scripts de performance k6, thresholds de SLA, preservação da suíte legada, documentação enterprise.
+- (histórico, ver README) · v2.0 — Migração para BDD (Gherkin/Cucumber), compilação via Esbuild, dados dinâmicos com Faker.js.
+- (histórico, ver README) · v1.0 — Fundação arquitetural: cobertura E2E Web & REST API com POM e CI/CD via GitHub Actions.
+
+## 3. Notas históricas
+- Até 2026-12-10, `.agents/` seguia um formato livre (seções numeradas §1–§6 + "Lições Aprendidas" no `AGENTS.md`; inventário em `PROJECT_CONTEXT.md` §4). A migração moveu o texto sem reescrevê-lo; o formato antigo fica no histórico do git (commit `0104ef4`).

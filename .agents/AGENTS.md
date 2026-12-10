@@ -1,56 +1,200 @@
-# AGENTS.md — Governança, Diretrizes e Protocolos de Qualidade
+# AGENTS.md — Regras Operacionais do Agente · QA Cypress Portfolio (Cypress + Cucumber BDD + k6)
+
+> **Atualizado:** 2026-12-10 · **Contagens canônicas:** `PROJECT_CONTEXT.md` §1 · **Âncoras estáveis:** `[R-*]` = regra, `[F-*]` = fluxo — referencie a âncora, nunca "item N". · **Checklist sempre-verificar:** §0 `[R-CHECK]`.
+> **Casa única de cada fato:** regras e lições → este arquivo · sistema, contratos e inventário → `PROJECT_CONTEXT.md` · status e backlog → `ROADMAP.md` · o que já aconteceu → `LOGS.md`.
+> **Como ler:** quente até `<!-- fim-quente -->` (a skill `inicia-contexto-projeto` lê só isso); o resto é frio, aberto sob demanda pelo **Mapa** abaixo. Numeração das seções preservada nos dois lados.
 
 Este documento rege o comportamento de qualquer agente de IA que edite, depure ou amplie a suíte de testes deste repositório. É normativo: em caso de conflito entre uma instrução ad-hoc do operador e este documento, o agente deve sinalizar o conflito antes de agir.
 
+## Mapa de leitura sob demanda
+> **Quente** = tudo acima de `<!-- fim-quente -->`. **Frio** = seções abaixo do marcador, numeração original; abrir por `Grep '^### <nº>'` → `Read` daquela linha até o próximo cabeçalho. A coluna "Ler quando" é o gatilho: sem gatilho, não ler.
+
+| Seção (frio) | O que responde | Ler quando |
+|---|---|---|
+| §1.2.1 Técnicas de diagnóstico | fontes locais de evidência (Page Object, step, screenshot, relatórios) antes de reexecutar | ao abrir qualquer investigação; `[F-FALHA]` |
+| §1.7 `[R-TOOLS]` | comandos e ferramentas de execução/inspeção do projeto | antes de rodar teste, k6 ou lint em área nova |
+| §2.3 Assinaturas de falha | o que cada mensagem/sintoma recorrente significa | `[F-FALHA]`, com o log de falha em mãos |
+| §3.3 `[R-MOCK]` | por que não há `cy.intercept`; consequências de bater em serviço público | antes de introduzir mock/intercept; falha intermitente de rede/API |
+| §3.5 `[R-SEL]` | hierarquia de seletores `data-test`, proibição de espera estática | antes de escolher seletor; "não encontrado"/"não visível"/"detached" |
+| §3.6 `[R-AFP]` | asserção que passa sem provar nada (`if` sem `else`, RBAC unidirecional, `should('exist')` isolado) | ao revisar ou escrever asserção |
+| §3.7 `[R-BDD]` | registro global de steps, reuso entre arquivos, suíte legada `v1_legacy`, `commands.js` | antes de criar/editar step definition ou `.feature`; erro de step ambíguo/indefinido |
+| §4.1 SauceDemo `[R-UI]` | login refeito por cenário, ausência de `cy.session()` | a tarefa toca login, carrinho ou checkout |
+| §4.2 JSONPlaceholder `[R-UI]` | API fake sem persistência; o que POST/PUT/DELETE provam | a tarefa toca `4.user_api` ou o script k6 |
+| §5 `[R-ERR]` | evidência automática (hook `afterEach`), reporters Mochawesome/JUnit | ao ler um relatório de falha; ao mexer em `cypress.config.js`, `e2e.js` ou reporters |
+| `PROJECT_CONTEXT.md` §6+ | contratos da API, performance, inventário por cenário | ver o Mapa daquele arquivo |
+| `ROADMAP.md` §5 | corpo integral de cada item do backlog | ao pegar um item da tabela §2 (`Grep "#### <ID>"`) |
+| `LOGS.md` (Grep por issue/PR/arquivo/data) | o que já foi validado, como, e o que foi removido de propósito | (1) operador cita issue/PR → conferir antes de agir; (2) `[F-CRIAR]` passo 1; (3) item "validado" quebrando → quando/como foi validado; (4) pergunta sobre o que foi feito; (5) `atualiza-context` antes de escrever |
+
 ---
 
-## 1. Diretrizes de Comportamento
+## 0. Diretrizes Principais — verificar sempre `[R-CHECK]`
+Checklist de disciplina operacional, válido para **todo** turno.
 
-- **Princípio do menor delta:** toda correção deve ser cirúrgica. É proibido reescrever um arquivo inteiro para corrigir um problema pontual. Prefira `Edit` a `Write` sempre que o arquivo já existir.
-- **Proibição de suposições/chutes cegos:** nunca presuma comportamento de seletor, endpoint, fixture ou step sem antes ler o código-fonte relevante (Page Object, step definition, feature). Se a informação não está disponível localmente, declare a incerteza explicitamente ao operador em vez de inventar.
-- **Prioridade para diagnósticos locais:** ao investigar uma falha, esgote primeiro as fontes locais — código do Page Object, step definition, screenshot de evidência (`cypress/screenshots/`), relatório Mochawesome/JUnit (`cypress/reports/`) — antes de recorrer a buscas externas ou a reexecuções completas da suíte.
+| Quando | Verificar |
+|---|---|
+| Início da sessão | ler só o quente (`[R-SKILL]` §6.1); medir o estado real (`git status`, Grep de `.only`/`.skip`/`@focus` em `cypress/e2e/` e `cypress/support/`) em vez de confiar só no doc |
+| Início de resposta sobre uma issue/tarefa | `[R-ISSUE]`: declarar o identificador dito pelo operador no chat; sem identificador → perguntar antes de agir |
+| Antes de codificar | `[R-EVID]`: evidência primeiro (log, erro, código real), nunca chute; `[R-CRIT]`: avaliar a sugestão do operador antes de implementar |
+| Antes de mudar arquitetura | `[R-PLANO]`: plano aprovado pelo operador antes de implementar |
+| Criar/alterar cenário ou `it()` | `[R-ONLY]` (§1.3): escopar com `.only`/`@focus` e rodar só o alvo; `[R-POM]`/`[R-NOME]` (§3.1) na escrita |
+| Corrigir uma falha | `[R-DIAG]`: 2 tentativas na mesma causa ou 3 fixes no mesmo alvo → parar e perguntar; `[R-CAUSA]`: bug real × erro de teste/ambiente |
+| Fechar o turno | `[R-SYNC]`: docs sincronizados no mesmo turno; resumo com o que foi tocado (`[R-QUEMEU]`) |
+| Escrever comentário, commit ou doc | `[R-COMENT]`: docs de `.agents/` e commits em português do Brasil; comentários de código em inglês (padrão do repositório); `[R-COMMIT]`: Conventional Commits, sem atribuição ao agente |
 
-## 2. Circuit Breaker (Parada Obrigatória)
+### 0.1 Manutenção desta base `[R-DOC]`
+- **Fonte única da verdade = `.agents/`.** Outras bases de agente (`CLAUDE.md`, `.cursorrules`…) não valem como política do projeto; em conflito, vale `.agents/`.
+- **Quente × frio:** cada arquivo tem o marcador `<!-- fim-quente -->`. Acima dele só o que muda a ação do próximo turno para qualquer tarefa; abaixo, consulta por Mapa/Grep, numeração preservada. Lição nova entra **na seção fria do tema** (o Mapa aponta), nunca no quente. Item de backlog = 1 linha na tabela `ROADMAP.md` §2 + corpo em §5. Histórico vai para `LOGS.md`.
+- Lição nova = 1 linha na seção dona (sintoma → causa → regra), com data `AAAA-MM-DD` e issue/PR. Regra superada é reescrita no lugar; nunca empilhar "Atualização (data)".
+- **Linhas curtas:** a leitura do agente é por linha. `npm run docs:lint` (`scripts/lint-agents.js`, chamado pela skill `pre-commit`) falha com linha acima do teto, quente acima do teto por arquivo ou marcador ausente.
+- Nomes de ferramenta genéricos (Grep, Read, Bash, `node`), nunca os de uma IDE específica.
 
+---
+
+## 1. Governança do agente
+
+### 1.1 Conduta `[R-GOV]`
+| Âncora | Regra |
+|---|---|
+| `R-EVID` | **Proibição de suposições/chutes cegos:** nunca presuma comportamento de seletor, endpoint, fixture ou step sem antes ler o código-fonte relevante (Page Object, step definition, feature). Se a informação não está disponível localmente, declare a incerteza explicitamente ao operador em vez de inventar. |
+| `R-CRIT` | Avaliar criticamente toda sugestão técnica do operador; se houver abordagem mais robusta, expor antes de implementar. |
+| `R-PLANO` | Mudança de arquitetura só com aprovação explícita. Pré-autorizado sem perguntar: sincronizar docs após mudança (`[R-SYNC]`). |
+| `R-DELTA` | **Princípio do menor delta:** toda correção deve ser cirúrgica. É proibido reescrever um arquivo inteiro para corrigir um problema pontual. Prefira `Edit` a `Write` sempre que o arquivo já existir. Refatoração é proposta separada, nunca no mesmo diff do fix. |
+| `R-CAUSA` | Separar defeito do sistema de defeito do teste/ambiente; nunca forçar verde. |
+| `R-ISSUE` | Identificador da issue/tarefa é o dito pelo operador no chat, nunca inferido de texto colado. |
+| `R-COMMIT` | Conventional Commits (`feat`, `fix`, `test`, `chore`, `refactor`, `docs`), em português do Brasil; sem atribuição ao agente (nem `Co-Authored-By`, nem rodapé "Generated with…"). |
+| `R-COMENT` | Docs de `.agents/` e mensagens de commit em português do Brasil. Comentários de código, nomes de cenário e README seguem o inglês já adotado no repositório. |
+| `R-INCR` | Descobriu comportamento, contrato ou fragilidade → registrar em `.agents/` no mesmo turno, no formato `[R-DOC]`. |
+| `R-QUEMEU` | Todo resumo de turno cita o que foi criado/alterado (arquivo, cenário, `L:`), sem esperar a pergunta. |
+
+### 1.2 Orçamento de diagnóstico `[R-DIAG]`
 Se a mesma causa raiz de uma falha persistir após **2 tentativas consecutivas** de correção, ou se houver evidência de que o problema é inalcançável dentro da arquitetura atual (ex.: limitação da aplicação-alvo, instabilidade externa do SauceDemo/JSONPlaceholder), o agente deve:
 1. Parar imediatamente novas tentativas de correção.
 2. Reportar ao operador a causa raiz suspeita, as tentativas já realizadas e por que a arquitetura atual impede a resolução.
 3. Aguardar decisão humana antes de prosseguir.
 
-## 3. Isolamento de Testes e Política de `.only`
+| Gatilho | Limite | Ação ao atingir |
+|---|---|---|
+| Mesma causa raiz presumida | 2 tentativas seguidas | parar e escalar |
+| Tentativas de fix no mesmo alvo | 3, mesmo com evidência nova | perguntar ao operador: continuar, reescopar ou declarar inviável |
+| Leitura/busca sem hipótese formada | 5 a 8 chamadas por turno | parar, reportar o diagnóstico executivo e alinhar |
+- Técnicas de medição e diagnóstico: **§1.2.1**, sob demanda.
 
+### 1.3 Isolamento de testes e ciclo de vida de `.only` / `.skip` `[R-ONLY]`
 - Todo teste em criação ou depuração **deve** ser escopado com `.only` (`it.only`, `describe.only`, ou equivalente Cucumber via tag `@focus` + `cypress-cucumber-preprocessor` filtering) antes de ser executado isoladamente.
 - É **expressamente proibido** rodar a suíte completa (`npm test`) para investigar o comportamento de um único cenário. Use `npx cypress run --spec "<arquivo>"` ou o runner interativo (`npx cypress open`) com escopo reduzido.
 - A remoção de qualquer `.only` introduzido durante a sessão **exige confirmação explícita do operador** antes do commit ou da entrega da tarefa.
+- **Preservação de estado:** é proibido remover `.skip` ou `.only` pré-existentes no código sem autorização explícita do operador — eles podem refletir decisões deliberadas de triagem, não descuido. Qualquer ocorrência deve ser tratada como intencional até prova em contrário. Estado atual medido: `ROADMAP.md` §1.
 
-## 4. Preservação de Estado
+### 1.4 Execução `[R-RUN]`
+- Suíte BDD: `npm test` (roda `pretest` → `clean:reports`, que apaga `cypress/reports`, `cypress/screenshots` e `cypress/videos`). Alvo único: `npx cypress run --spec "cypress/e2e/<N>.<nome>.feature"`. Performance: `npm run test:performance` (k6 instalado na máquina). Lint de docs: `npm run docs:lint`.
+- Nunca editar arquivos de configuração do operador (`.env`, `cypress.config.js` para um diagnóstico pontual); passar flags pela linha de comando (`--env`, `--config`, `--spec`).
 
-- É proibido remover `.skip` ou `.only` pré-existentes no código sem autorização explícita do operador — eles podem refletir decisões deliberadas de triagem, não descuido.
-- No estado atual do repositório (verificado na varredura), **não há** ocorrências de `.only`/`.skip` em `cypress/e2e/` ou `cypress/support/`. Qualquer ocorrência futura deve ser tratada como intencional até prova em contrário.
+### 1.5 Multi-sessão `[R-MULTI]`
+- Sessão única: sem registro de rótulo nem `.claude/locks.json`. A tabela `ROADMAP.md` §4 continua valendo para deixar trabalho não commitado documentado quando a sessão fecha sem commit.
 
-## 5. Padrões de Teste e Seletores
-
-- **Padrão AAA (Arrange, Act, Assert):** toda step definition ou spec deve manter separação clara entre preparação, ação e verificação. Não misturar side-effects de setup dentro de blocos de asserção.
-- **Page Object Model estrito:** seletores e ações de UI residem exclusivamente em `cypress/pages/*.js`. É proibido escrever comandos de UI soltos (`cy.get(...).click()`, etc.) diretamente em arquivos `.cy.js` ou em step definitions — exceção apenas para seletores triviais de asserção de conteúdo dinâmico que ainda não possuam Page Object dedicado (ex.: `cypress/support/step_definitions/2.cart.steps.js` hoje contém alguns `cy.get` diretos que devem ser migrados para `CartPage` na próxima refatoração, ver ROADMAP).
-- **Prioridade de seletores:** uso obrigatório de `[data-test="..."]` (padrão da aplicação-alvo SauceDemo) ou `[data-cy]`. Proibido o uso de seletores acoplados a classes CSS, hierarquia de DOM (`div > span:nth-child(2)`) ou texto visível instável.
-- **Zero esperas mágicas:** `cy.wait(<ms>)` é proibido para sincronização de fluxo. Exceção documentada e única no repositório: `cypress/support/e2e.js` usa `cy.wait(300)` como estabilização de I/O antes da escrita de screenshot — isso não é sincronização de teste e não deve ser copiado como padrão para novos specs. Toda nova sincronização deve usar asserções sobre o DOM (`.should(...)`) ou aliases de rede (`cy.wait('@alias')`).
-- **Nomenclatura de cenários:** todo `Scenario` ou `it()` deve iniciar com o verbo `"Should ..."` (equivalente em inglês ao "deve..." solicitado, já adotado consistentemente no repositório). Novos testes devem seguir essa convenção sem exceção.
-
-## 6. Protocolo Anti-Falso Positivo
-
-- Proibida qualquer asserção condicional dentro de blocos `if` sem um caminho alternativo explícito (`else` com sua própria asserção, ou `cy.then` com verificação de ambos os ramos). Um `if` sem `else` que "silencia" a ausência de um elemento é um falso positivo.
-- Testes que envolvam regras de permissão, RBAC ou controle de acesso devem validar **obrigatoriamente os dois caminhos**: o cenário positivo (acesso concedido) e o cenário negativo (acesso negado). Hoje o repositório não possui testes de RBAC — isso é lacuna registrada no ROADMAP.
-- Asserções vazias/ocas são proibidas: `.should('exist')` isolado não é suficiente para validar conteúdo — sempre complementar com asserção de valor, texto ou estado (`.and('contain', ...)`, `.and('have.text', ...)`).
+### 1.6 Sincronização de documentação `[R-SYNC]`
+- Criou/alterou/removeu cenário (`Scenario`) ou `it()` → no mesmo turno: `PROJECT_CONTEXT.md` §1 (contagens), §10.0 (índice) e §10.x (inventário, `L:` por Grep); `ROADMAP.md` §1; README (`## 🚀 Features & Scope` e `## 📁 Project Structure`) quando a mudança aparecer lá.
+- Item de backlog entregue → sai de `ROADMAP.md` §2/§5 e vira ≤ 3 linhas em `LOGS.md` §2.
+- Mudança em skill, hook ou ferramenta de agente → README (`## 🤖 AI Agent Governance`) no mesmo turno.
 
 ---
 
-## Lições Aprendidas & Padrões Técnicos
+## 2. Fluxos canônicos
 
-*(Seção viva — inicializada com os padrões identificados na varredura de 2026-09-26. Todo agente deve adicionar entradas datadas ao final desta seção ao descobrir um padrão técnico não-óbvio, uma armadilha da stack ou uma decisão arquitetural relevante.)*
+### 2.1 Criar ou alterar cenário de teste `[F-CRIAR]`
+0. **Consultar o Mapa** e abrir as seções frias do tema antes de qualquer passo (`§3.7 [R-BDD]` sempre que tocar step definition).
+1. **Já existe?** Grep no `PROJECT_CONTEXT.md` §10 e em `LOGS.md` (removido/descartado de propósito não é recriado); Grep do texto do step em `cypress/support/step_definitions/` antes de criar um novo.
+2. **Contrato/comportamento "sugerido"** → medir no sistema real (SauceDemo/JSONPlaceholder) antes de escrever.
+3. **Escrever** seguindo §3, com `.only`/`@focus` (`[R-ONLY]`).
+4. **Validar** (`npx cypress run --spec "<arquivo>"`) → docs `[R-SYNC]`.
 
-- **BDD como camada primária, `.cy.js` como legado paralelo:** a partir da v2.0, a suíte oficial roda via `.feature`/Cucumber. Os arquivos equivalentes em `cypress/e2e/v1_legacy/*.cy.js` são preservados intencionalmente e **excluídos do run padrão** via `excludeSpecPattern` em `cypress.config.js`. Não delete a pasta legada e não a inclua silenciosamente em execuções de CI.
-- **Sem `cy.session()`:** cada Background/step de login (`Given the user is logged in...`) refaz login via UI do zero a cada cenário. Não há cache de sessão. Isso é custo de performance conhecido, não um bug — não "otimizar" sem alinhar com o operador, pois pode mascarar regressões no fluxo de login.
+### 2.2 Corrigir falha `[F-FALHA]`
+0. Ler a evidência (saída do runner, relatório em `cypress/reports/html/`, JUnit em `cypress/reports/junit/`, screenshot quando houver). Abrir as seções frias que o Mapa associa ao sintoma antes de propor fix.
+1. Classificar: ambiente/infra (serviço público fora do ar) · contrato · lógica · teste/step/Page Object. Primeiro passo de cada categoria em §2.3.
+2. Fix mínimo `[R-DELTA]` → validar só o alvo → relatório `[R-REPORT]`.
+
+### 2.4 Relatório de falha ao operador `[R-REPORT]`
+Obrigatório: (1) categoria; (2) evidência; (3) causa raiz provável (1 a 3 hipóteses ranqueadas); (4) ação proposta; (5) impacto colateral. Proibido "parece que…".
+
+---
+
+## 3. Padrões de escrita
+
+### 3.1 Estrutura `[R-POM]`
+- **Padrão AAA (Arrange, Act, Assert):** toda step definition ou spec deve manter separação clara entre preparação, ação e verificação. Não misturar side-effects de setup dentro de blocos de asserção.
+- **Page Object Model estrito:** seletores e ações de UI residem exclusivamente em `cypress/pages/*.js`. É proibido escrever comandos de UI soltos (`cy.get(...).click()`, etc.) diretamente em arquivos `.cy.js` ou em step definitions — exceção apenas para seletores triviais de asserção de conteúdo dinâmico que ainda não possuam Page Object dedicado (ex.: `cypress/support/step_definitions/2.cart.steps.js` hoje contém alguns `cy.get` diretos que devem ser migrados para `CartPage` na próxima refatoração, ver `ROADMAP.md` P1-04).
+- **Mapeamento arquivo-a-arquivo:** cada `N.<nome>.feature` corresponde a `N.<nome>.steps.js` e, quando aplicável, a `N.<Nome>Page.js`; preservar a numeração de prefixo ao criar arquivos (`PROJECT_CONTEXT.md` §3).
+- **Nomenclatura de cenários `[R-NOME]`:** todo `Scenario` ou `it()` deve iniciar com o verbo `"Should ..."` (equivalente em inglês ao "deve..." solicitado, já adotado consistentemente no repositório). Novos testes devem seguir essa convenção sem exceção.
+- Seletores e sincronização: §3.5 `[R-SEL]` (frio). Asserções: §3.6 `[R-AFP]` (frio).
+
+---
+
+## 6. Particularidades deste projeto para as skills `[R-SKILL]`
+> As skills `inicia-contexto-projeto`, `atualiza-context` e `pre-commit` (`.agents/skills/`) são genéricas: o que é específico deste repositório vive aqui, e cada skill lê a sua subseção antes de agir.
+
+### 6.1 `inicia-contexto-projeto`
+1. Sessão única: sem registro de rótulo, sem locks.
+2. Além do quente dos 3 arquivos, ler `PROJECT_CONTEXT.md` §10.0 (índice, marcado `[QUENTE]`).
+3. No relatório: estado medido (`git status --short`; `grep -rnE "\.(only|skip)\(|@focus" cypress/e2e cypress/support`), P0/P1 só pelos títulos da tabela `ROADMAP.md` §2.
+
+### 6.2 `atualiza-context`
+- Contagens só em `PROJECT_CONTEXT.md` §1 e `ROADMAP.md` §1; inventário em §10.x (`L:` por Grep de `Scenario`/`it(`); README `## 🚀 Features & Scope` quando a cobertura mudar.
+- Homologação/validação → `LOGS.md` §1 (1 linha). Entrega → `LOGS.md` §2 (≤ 3 linhas).
+- Antes de encerrar: Grep de `.only`/`@focus` nos arquivos da sessão; linha em `ROADMAP.md` §4 se não houver commit; `npm run docs:lint`.
+
+### 6.3 `pre-commit`
+- Flags de ambiente obrigatórias no commit: nenhuma (o repositório não tem flags de mock); conferir que `.env` não entra no commit.
+- Política de branch/PR: branch nova por PR (`<tipo>/<nome-curto>`) a partir de `main`, `git push -u`, `gh pr create --base main`; merge manual do operador.
+- Mensagem: Conventional Commits, português do Brasil, sem atribuição ao agente; aspas simples dentro da mensagem.
+- Checagens bloqueantes: `npm run docs:lint` verde; nenhum `.only`/`@focus` nas specs; `cypress/e2e/v1_legacy/` não incluído no run padrão (`excludeSpecPattern`).
+
+---
+
+<!-- fim-quente -->
+
+# Seções sob demanda (frio) — abrir pelo Mapa; numeração original preservada
+
+### 1.2.1 Técnicas de medição e diagnóstico `[R-DIAG]` (frio)
+- **Prioridade para diagnósticos locais:** ao investigar uma falha, esgote primeiro as fontes locais — código do Page Object, step definition, screenshot de evidência (`cypress/screenshots/`), relatório Mochawesome/JUnit (`cypress/reports/`) — antes de recorrer a buscas externas ou a reexecuções completas da suíte.
+
+### 1.7 Ferramentas de inspeção `[R-TOOLS]`
+| Ferramenta | Uso |
+|---|---|
+| `npx cypress open` | runner interativo, escopo reduzido a uma feature |
+| `npx cypress run --spec "<arquivo>"` | execução headless de um alvo único |
+| `npm run test:performance` | k6 contra `GET /users` do JSONPlaceholder (`performance/user_api_load.js`) |
+| `npm run docs:lint` | lint quente/frio de `.agents/` (`scripts/lint-agents.js`) |
+
+### 2.3 Assinaturas de falha (Grep no log/erro)
+| Sintoma | Causa provável |
+|---|---|
+| (sem assinaturas registradas ainda) | |
+
+### 3.3 Mocks e intercepts `[R-MOCK]`
 - **Sem `cy.intercept`/mocks:** todos os testes (UI e API) batem em serviços reais — SauceDemo (demo público) e JSONPlaceholder (API pública fake, não persiste dados). Isso implica que testes de POST/PUT/DELETE no `4.user_api.feature` validam apenas o *shape* da resposta simulada pelo JSONPlaceholder, não persistência real. Não assuma idempotência de estado entre execuções.
+
+### 3.5 Seletores e sincronização `[R-SEL]`
+- **Prioridade de seletores:** uso obrigatório de `[data-test="..."]` (padrão da aplicação-alvo SauceDemo) ou `[data-cy]`. Proibido o uso de seletores acoplados a classes CSS, hierarquia de DOM (`div > span:nth-child(2)`) ou texto visível instável.
+- **Zero esperas mágicas:** `cy.wait(<ms>)` é proibido para sincronização de fluxo. Exceção documentada e única no repositório: `cypress/support/e2e.js` usa `cy.wait(300)` como estabilização de I/O antes da escrita de screenshot — isso não é sincronização de teste e não deve ser copiado como padrão para novos specs. Toda nova sincronização deve usar asserções sobre o DOM (`.should(...)`) ou aliases de rede (`cy.wait('@alias')`).
+
+### 3.6 Anti-falso-positivo `[R-AFP]`
+- Proibida qualquer asserção condicional dentro de blocos `if` sem um caminho alternativo explícito (`else` com sua própria asserção, ou `cy.then` com verificação de ambos os ramos). Um `if` sem `else` que "silencia" a ausência de um elemento é um falso positivo.
+- Testes que envolvam regras de permissão, RBAC ou controle de acesso devem validar **obrigatoriamente os dois caminhos**: o cenário positivo (acesso concedido) e o cenário negativo (acesso negado). Hoje o repositório não possui testes de RBAC — isso é lacuna registrada no `ROADMAP.md` (P1-03).
+- Asserções vazias/ocas são proibidas: `.should('exist')` isolado não é suficiente para validar conteúdo — sempre complementar com asserção de valor, texto ou estado (`.and('contain', ...)`, `.and('have.text', ...)`).
+
+### 3.7 Cucumber, steps e suíte legada `[R-BDD]`
+- **BDD como camada primária, `.cy.js` como legado paralelo:** a partir da v2.0, a suíte oficial roda via `.feature`/Cucumber. Os arquivos equivalentes em `cypress/e2e/v1_legacy/*.cy.js` são preservados intencionalmente e **excluídos do run padrão** via `excludeSpecPattern` em `cypress.config.js`. Não delete a pasta legada e não a inclua silenciosamente em execuções de CI.
 - **Reutilização implícita de steps entre arquivos:** `3.checkout.steps.js` depende de steps definidos em `2.cart.steps.js` (login, adicionar ao carrinho) via registro global do Cucumber — não há import direto. Ao editar step definitions, buscar por duplicação de texto de step em todos os arquivos de `cypress/support/step_definitions/` antes de criar um novo, pois o Cucumber falha silenciosamente/ambiguamente em caso de steps duplicados com wording diferente mas semântica igual.
-- **Evidência automática apenas para UI, apenas em sucesso:** o hook global `afterEach` em `cypress/support/e2e.js` captura screenshot somente de testes que passaram e cujo `suiteName` não contenha `"API REST"`. Isso significa que falhas não geram screenshot automático próprio deste hook (Cypress ainda gera o screenshot padrão de falha via `screenshotOnRunFailure`, mas essa opção está desligada em `cypress.config.js` — falhas atualmente não geram evidência visual automática). Registrar isso como risco de observabilidade no ROADMAP.
 - **`cypress/support/commands.js` é o boilerplate padrão do Cypress**, sem comandos customizados reais implementados. Antes de duplicar lógica de login/ação repetida em múltiplos step definitions, considerar extrair para um comando customizado aqui.
+
+## 4. Heurísticas do sistema `[R-UI]`
+### 4.1 SauceDemo (UI)
+- **Sem `cy.session()`:** cada Background/step de login (`Given the user is logged in...`) refaz login via UI do zero a cada cenário. Não há cache de sessão. Isso é custo de performance conhecido, não um bug — não "otimizar" sem alinhar com o operador, pois pode mascarar regressões no fluxo de login.
+
+### 4.2 JSONPlaceholder (API)
+- API fake sem persistência: ver §3.3 `[R-MOCK]` e `PROJECT_CONTEXT.md` §8.
+
+## 5. Relatórios, runner e diagnóstico `[R-ERR]`
+- **Evidência automática apenas para UI, apenas em sucesso:** o hook global `afterEach` em `cypress/support/e2e.js` captura screenshot somente de testes que passaram e cujo `suiteName` não contenha `"API REST"`. Isso significa que falhas não geram screenshot automático próprio deste hook (Cypress ainda gera o screenshot padrão de falha via `screenshotOnRunFailure`, mas essa opção está desligada em `cypress.config.js` — falhas atualmente não geram evidência visual automática). Registrado como risco de observabilidade no `ROADMAP.md` (P2-02).
+- **Filtro `"API REST"` não pega a suíte BDD (2026-12-10, leitura de código):** a Feature ativa se chama `REST API - Users Endpoint Tests` (`4.user_api.feature:1`); só o legado usa `API REST - ...`. Logo os 4 cenários de API do BDD geram screenshot `PASS-*` vazio. Regra: ao renomear suíte/Feature, conferir o filtro do `afterEach`. Backlog: `ROADMAP.md` P2-06.
+- Reporters: `cypress-multi-reporters` → Mochawesome (`cypress/reports/html/`, `report_[datetime]`) + JUnit (`cypress/reports/junit/results-[hash].xml`). `npm test` apaga os relatórios anteriores no `pretest`.

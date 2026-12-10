@@ -7,7 +7,8 @@
     "clean:reports": "rimraf cypress/reports cypress/screenshots cypress/videos",
     "pretest": "npm run clean:reports",
     "test": "cypress run",
-    "test:performance": "k6 run performance/user_api_load.js"
+    "test:performance": "k6 run performance/user_api_load.js",
+    "docs:lint": "node scripts/lint-agents.js"
   },
   "keywords": [],
   "author": "Klismam Monteiro",

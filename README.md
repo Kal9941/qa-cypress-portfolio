@@ -171,10 +171,17 @@ The repository integrates a GitHub Actions pipeline (`.github/workflows/cypress.
 
 ## 🤖 AI Agent Governance (`.agents/`)
 
-This portfolio repository integrates the **Agents Context Framework (ACF)**:
-* `AGENTS.md`: Operational guidelines, diagnostic budgets, and rules with permanent anchors (`[R-*]`).
-* `PROJECT_CONTEXT.md`: System capabilities, test inventories, and domain contracts.
-* `ROADMAP.md`: Project evolution and prioritized backlog.
+This portfolio repository integrates the **Agents Context Framework (ACF)**, a persistent memory architecture for AI coding assistants. Every master file is split by a `<!-- fim-quente -->` marker: the **hot zone** above it is loaded at session start, while the **cold zone** below it is opened on demand through each file's *Reading Map*.
+* **`AGENTS.md`**: Operational guidelines, diagnostic budgets, and rules with permanent anchors (`[R-*]`).
+* **`PROJECT_CONTEXT.md`**: System capabilities, API contracts, and a canonical inventory mapping every scenario to its exact line (`L:`).
+* **`ROADMAP.md`**: Backlog priorities (P0, P1, P2) and session checkpoints.
+* **`LOGS.md`**: Immutable log of deliveries and validation history.
+* **`skills/`**: Generic agent skills (`inicia-contexto-projeto`, `atualiza-context`, `pre-commit`); project-specific rules live in `AGENTS.md` §6.
+
+Lint the agent documentation rules anytime:
+```bash
+npm run docs:lint
+```
 
 ---
 
