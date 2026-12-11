@@ -19,7 +19,6 @@
 | P1-04 | Migrar `cy.get` diretos de `2.cart.steps.js` | POM estrito: mover para Page Object | §5 P1-04 |
 | P2-03 | k6 com `POST`/`PUT`/`DELETE` | carga hoje cobre só `GET /users` | §5 P2-03 |
 | P2-04 | Testes de contrato (schema) da API | trocar asserções pontuais por schema (`ajv`/`zod`) | §5 P2-04 |
-| P2-09 | Cypress quebra no Chrome: `* is not a valid URL` | `npm test -- --browser chrome` morre na spec `2.cart`; bloqueia P2-08.12 | §5 P2-09 |
 | P2-11 | Spec ~30 s mais lenta sem falha | 2 rodadas (`5.inventory`, `3.checkout`): tempo fora dos cenários; hipótese: screenshot engolido pelo guard | §5 P2-11 |
 | P2-08 | Release v5.0.0 — vitrine de recursos do Cypress | 7 fases/PRs; fecha P2-01, P2-02, P2-06 e P2-07 | §5 P2-08 |
 | P2-08.01 | ✅ F1 · Comandos customizados | `getByTestId` (query), `texts` (child), `login` (parent), overwrite do `type` | plano Task 1 |
@@ -77,9 +76,6 @@
 
 #### P2-04 · Testes de contrato (schema) da API
 - Avaliar testes de contrato (schema validation, ex. via `ajv` ou `zod`) para as respostas da API JSONPlaceholder, hoje validadas apenas por asserções pontuais de propriedade (`expect(response.body).to.have.property(...)`).
-
-#### P2-09 · Cypress quebra no Chrome: `* is not a valid URL`
-- 2026-12-11: `npm test -- --browser chrome` (Cypress 15.19, Chrome local) aborta o processo inteiro ao abrir `2.cart.feature` (2 de 5) com `Error: * is not a valid URL` no lado Node do Cypress (stack `<embedded>`), 3/3 rodadas; nenhum cenário falha, o runner morre. Não investigado: suspeitas a medir — `chromeWebSecurity: false`, versão do Chrome × Cypress 15.19, `cypress-on-fix`/eventos novos da Task 3 (rodar no Chrome com a árvore de `main` para separar). Bloqueia a matriz de navegadores (P2-08.12).
 
 #### P2-11 · Spec ~30 s mais lenta sem falha
 - 2026-12-11: `npm test` com 1 spec por rodada ~30 s acima do normal (`5.inventory` 35 s; `3.checkout` 39 s), com cenários somando < 8 s no JUnit, nenhuma falha e todos os `PASS-*` gravados. Hipótese (não provada): `cy.screenshot()` do `afterEach` estoura os 30 s, o guard engole e o arquivo é escrito depois. Medir antes de mexer: logar duração da captura (`after:screenshot`) ou baixar o `timeout` do screenshot e ver se o atraso cai.

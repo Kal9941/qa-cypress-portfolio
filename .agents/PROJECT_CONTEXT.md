@@ -45,7 +45,7 @@ Estado atual de exceções (desativados, `.only`/`.skip`): ver `ROADMAP.md` §1.
 ---
 
 ## 2. Stack Tecnológica
-- Cypress `^15.19.0` (Node 24 no CI) · `@badeball/cypress-cucumber-preprocessor` `^26` + `@bahmutov/cypress-esbuild-preprocessor` + `esbuild` · `@faker-js/faker` `^10` (dados dinâmicos).
+- Cypress `^15.21.2` (Node 24 no CI; 15.19 quebra no Chromium 158, ver `AGENTS.md` §2.3) · `@badeball/cypress-cucumber-preprocessor` `^26` + `@bahmutov/cypress-esbuild-preprocessor` + `esbuild` · `@faker-js/faker` `^10` (dados dinâmicos).
 - Relatórios: `cypress-multi-reporters` → `cypress-mochawesome-reporter` (HTML) + `mocha-junit-reporter` (XML). Eventos Node encadeados com `cypress-on-fix`.
 - Performance: k6 (instalado fora do npm). CI: GitHub Actions (`.github/workflows/cypress.yml`: `npm install` → `npm test`, upload de `cypress/reports/`).
 - Governança de agentes: Agents Context Framework (`.agents/`, `scripts/lint-agents.js`).

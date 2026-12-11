@@ -5,6 +5,7 @@
 
 ## 1. Validações e incrementos
 > Uma linha por evento, mais recente primeiro: `- <AAAA-MM-DD> (<sessão>) · <arquivo/identificadores> · Issue/PR · resultado`.
+- 2026-12-11 · P2-09 · reproduzido com qualquer par de specs e num projeto mínimo sem plugin (Chrome e Edge 158); some com Cypress 15.21.2 no mesmo projeto mínimo; suíte 49/49 em Chrome, Electron e Edge.
 - 2026-12-11 · Task 7 · RED 7/7 por steps indefinidos; flaky de cache achado (`No request ever occurred`) e resolvido via CDP; `res.body =` ignorado (4 variantes) → `res.send`; feature 2× 7/7; `npm test` 49/49.
 - 2026-12-11 · Task 6 · `7.node_files` 3/3 (RED antes); `npm test` 42/42. Observação: `5.inventory` levou 35 s numa rodada (cenários < 3 s; tempo fora dos testes, todos os `PASS-*` gravados) — não reproduzido, sem falha.
 - 2026-12-11 · Task 5 · `6.storage.feature` 4/4 (RED por steps indefinidos antes); ids de `cart-contents` medidos pela UI (backpack 4, bike light 0, bolt 1, fleece 5, onesie 2, red 3); `npm test` 39/39.
@@ -15,6 +16,7 @@
 
 ## 2. Log Executivo de Entregas (mais recente primeiro)
 > Item entregue do backlog vira ≤ 3 linhas aqui (data, PR, resultado, o que cobre) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-11 · **P2-09** · Cypress `15.19.0` → `15.21.2`: fim do `Error: * is not a valid URL` na 2ª spec em Chrome/Edge 158. Destrava a matriz de navegadores (P2-08.12).
 - 2026-12-11 · **P2-08.07 (v5 F3, Task 7)** · `8.network.feature` `@mocked` (7): spy/stub/404/delay de imagens, relatório de erro do `error_user` stubado, 500 stubado e resposta real modificada; `[R-MOCK]` reescrita. 49 cenários BDD.
 - 2026-12-11 · **P2-08.05/06 (v5 F2, Tasks 5–6)** · `6.storage.feature` (4) e `7.node_files.feature` (3, task `readCatalogFromDisk`); `countFiles` do plano não criada (nenhum cenário a usaria). 42 cenários BDD.
 - 2026-12-11 · **P2-08.04 (v5 F2, Task 4)** · `cy.loginBySession` (`cy.session` + `validate` do cookie `session-username`) no Background das features 2/3/5; `1.login` sem cache. Fecha P2-01.

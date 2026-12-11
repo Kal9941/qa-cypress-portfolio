@@ -174,7 +174,7 @@ Obrigatório: (1) categoria; (2) evidência; (3) causa raiz provável (1 a 3 hip
 | `` `cy.screenshot()` timed out `` no `afterEach` | hang do Electron/Windows (issue 5016 do Cypress), pior com vídeo; desde 2026-12-11 o hook engole o erro e loga `evidence: PASS screenshot skipped` → o teste segue verde (§5) |
 | `reading 'id'` no cenário + `Expected there to be a timestamp for current step` no `afterEach` | preprocessor Cucumber perdeu o estado após falha de hook com `retries` no cenário anterior → olhar o hook do cenário de antes, não este (§5) |
 | spec ~30 s mais lenta, cenários com tempo normal, nenhuma falha, todos os `PASS-*` gravados | provável `cy.screenshot()` estourando os 30 s e engolido pelo guard do `afterEach` → `ROADMAP.md` P2-11 |
-| `Error: * is not a valid URL` e o runner morre (sem cenário falho) | erro do Cypress no Chrome ao abrir spec → `ROADMAP.md` P2-09 |
+| `Error: * is not a valid URL` e o runner morre ao abrir a 2ª spec (sem cenário falho) | Cypress 15.19 × Chromium 158 (Chrome/Edge), reproduzido até em projeto sem plugin; corrigido no Cypress `15.21.2` (2026-12-11). Reapareceu → conferir a versão do Cypress contra a do navegador antes de olhar o código |
 
 ### 3.3 Mocks e intercepts `[R-MOCK]`
 - **Mock só em feature `@mocked` (2026-12-11, P2-08.07):** hoje só `8.network.feature`. As features 1–7 batem em serviço real — SauceDemo e JSONPlaceholder (fake, não persiste): POST/PUT/DELETE de `4.user_api` provam só o *shape* da resposta; não assumir estado entre execuções.
