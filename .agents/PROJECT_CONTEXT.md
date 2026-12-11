@@ -102,7 +102,7 @@ Arquivo de referência: `.env.example` (raiz do repositório). Não existe `cypr
 
 Nenhuma credencial de produção ou dado sensível real está envolvido — trata-se de credenciais públicas de aplicações de demonstração.
 
-Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` + `cypress/e2e/*.cy.js`; `excludeSpecPattern` = `cypress/e2e/v1_legacy/**`; `video: false`; `screenshotOnRunFailure: false`; `chromeWebSecurity: false`. Steps: `.cucumberrc.json` → `cypress/support/step_definitions/**/*.{js,ts}`.
+Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` + `cypress/e2e/*.cy.js`; `excludeSpecPattern` = `cypress/e2e/v1_legacy/**`; `video: false`; `screenshotOnRunFailure: false`; `chromeWebSecurity: false`; `retries` `{ runMode: 2, openMode: 0 }`. Preprocessor: `.cypress-cucumber-preprocessorrc.json` (nome que o cosmiconfig do `@badeball` procura; o antigo `.cucumberrc.json` nunca foi lido) → steps em `cypress/support/step_definitions/**/*.{js,ts}`, `filterSpecs` + `omitFiltered` (tags via `--env tags=...`). Tags: `@regression` (todas as features), `@smoke` (1 por feature), `@api` (`4.user_api`).
 
 ---
 

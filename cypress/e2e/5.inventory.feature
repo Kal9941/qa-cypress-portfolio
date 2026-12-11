@@ -1,3 +1,4 @@
+@regression
 Feature: Inventory Catalog, Sorting & Session Tests
   As an authenticated user of SauceDemo
   I want to browse and sort the product catalog and end my session
@@ -9,6 +10,7 @@ Feature: Inventory Catalog, Sorting & Session Tests
   Scenario: Should list the full product catalog
     Then the inventory should list every product of the catalog
 
+  @smoke
   Scenario: Should sort products by price from low to high
     When the user sorts the products by "Price (low to high)"
     Then the product prices should be sorted in "ascending" order

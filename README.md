@@ -103,7 +103,7 @@ For technical recruiters and SDET hiring managers reviewing code craft and struc
 ├── performance/                   # k6 Load & Performance Test Scripts
 │   └── user_api_load.js
 ├── .gitignore                     # Excluded workspace artifacts
-├── .cucumberrc.json               # Cucumber Preprocessor Configuration
+├── .cypress-cucumber-preprocessorrc.json  # Cucumber Preprocessor Configuration (steps, tag filtering)
 ├── cypress.config.js              # Cypress & Reporter Configurations
 ├── package-lock.json
 ├── package.json                   # Project Dependencies & Executable Scripts
@@ -138,6 +138,14 @@ npm install
 Triggers workspace cleanup, executes all BDD `.feature` specs, captures evidence, and builds timestamped HTML reports:
 ```bash
 npm test
+```
+
+### Execute by Tag (Cucumber tag expressions)
+Scenarios filtered out by the tag expression are omitted from the run (not reported as pending). Failed tests are retried up to 2 times in headless runs (`retries.runMode`).
+```bash
+npm run test:smoke        # @smoke — one happy path per feature
+npm run test:regression   # @regression — every BDD feature
+npx cypress run --env tags="@api"   # any tag expression
 ```
 
 ### Execute API Performance & Load Tests (k6)

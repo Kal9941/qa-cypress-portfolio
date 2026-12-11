@@ -1,3 +1,4 @@
+@regression
 Feature: Checkout Journey Tests
   As an authenticated user of SauceDemo
   I want to complete the checkout process
@@ -9,6 +10,7 @@ Feature: Checkout Journey Tests
     And the user adds the bike light to the cart
     And the user navigates to the checkout page
 
+  @smoke
   Scenario: Should complete a purchase successfully from cart to order confirmation
     When the user fills the checkout information with dynamic valid data
     And the user finishes the checkout process

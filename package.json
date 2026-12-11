@@ -6,7 +6,10 @@
   "scripts": {
     "clean:reports": "rimraf cypress/reports cypress/screenshots cypress/videos",
     "pretest": "npm run clean:reports",
-    "test": "cypress run",
+    "test": "cypress run --env tags=\"not @visual\"",
+    "test:smoke": "cypress run --env tags=@smoke",
+    "test:regression": "cypress run --env tags=@regression",
+    "test:visual": "cypress run --env tags=@visual --browser chrome",
     "test:performance": "k6 run performance/user_api_load.js",
     "docs:lint": "node scripts/lint-agents.js"
   },

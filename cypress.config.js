@@ -27,6 +27,8 @@ module.exports = defineConfig({
     },
   },
   chromeWebSecurity: false,
+  // Retries only in headless runs: absorbs public-AUT network blips without hiding failures while debugging
+  retries: { runMode: 2, openMode: 0 },
   video: false,
   screenshotOnRunFailure: false, // Handled by our custom global hook
   screenshotsFolder: 'cypress/screenshots',

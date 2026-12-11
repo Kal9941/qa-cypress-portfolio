@@ -1,3 +1,4 @@
+@regression
 Feature: Authentication & Security Tests
   As a user of SauceDemo
   I want to interact with the login interface
@@ -6,6 +7,7 @@ Feature: Authentication & Security Tests
   Background:
     Given the user navigates to the login page
 
+  @smoke
   Scenario: Should login successfully with valid credentials
     When the user enters valid credentials
     Then the user should be redirected to the inventory page
