@@ -35,9 +35,10 @@ Contagem estrita de blocos `Scenario` (BDD) e `it()` (legado):
 | `5.inventory.feature` | 5 | Catálogo, ordenação, logout | BDD ativo |
 | `6.storage.feature` | 4 | localStorage e cookie de sessão (v5) | BDD ativo |
 | `7.node_files.feature` | 3 | `cy.writeFile`/`readFile`, `cy.task`, `cy.exec` (v5) | BDD ativo |
-| **Subtotal BDD (executado por `npm test`)** | **42** | | 35 de paridade com `playwright-e2e-portfolio` (login 12 · inventory 5 · cart 6 · checkout 5 · API 7) + 7 da vitrine v5 (storage 4 · node/arquivos 3) |
+| `8.network.feature` | 7 | `cy.intercept` `@mocked`: spy, stub, delay, resposta modificada (v5) | BDD ativo |
+| **Subtotal BDD (executado por `npm test`)** | **49** | | 35 de paridade com `playwright-e2e-portfolio` (login 12 · inventory 5 · cart 6 · checkout 5 · API 7) + 14 da vitrine v5 (storage 4 · node/arquivos 3 · rede 7) |
 | `v1_legacy/*.cy.js` (4 arquivos) | 21 | espelho 1:1 dos 21 cenários da v2/v3 | excluído do run padrão por `excludeSpecPattern` |
-| **Total no repositório** | **63** | | |
+| **Total no repositório** | **70** | | |
 
 Estado atual de exceções (desativados, `.only`/`.skip`): ver `ROADMAP.md` §1. Histórico: `LOGS.md` §1.
 
@@ -62,6 +63,7 @@ cypress/
 │   ├── 5.inventory.feature      # BDD — Catálogo, ordenação e logout (5 cenários)
 │   ├── 6.storage.feature        # BDD — localStorage e cookie de sessão (4 cenários)
 │   ├── 7.node_files.feature     # BDD — cy.task, arquivos e cy.exec (3 cenários)
+│   ├── 8.network.feature        # BDD @mocked — cy.intercept (7 cenários)
 │   └── v1_legacy/                # Specs .cy.js tradicionais — EXCLUÍDAS do run padrão
 ├── pages/                        # Page Object Model — locators + ações de UI
 │   ├── 1.LoginPage.js
@@ -121,7 +123,7 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 
 **Oráculos independentes (v4.0):** preços, imposto de 8%, totais e ordenações são calculados a partir de `cypress/fixtures/products.json` (em centavos), nunca lidos da tela sob teste.
 
-**Mocks/Intercepts:** não há uso de `cy.intercept` no repositório. Todos os testes de UI e API atingem serviços reais/públicos (sem stubbing de rede).
+**Mocks/Intercepts:** só na feature `@mocked` (`8.network.feature`, `[R-MOCK]`): spy, stub (404, 500, fixture `stub-product.png`), atraso e modificação de resposta real. As features 1–7 atingem os serviços reais.
 
 **Ferramenta de performance:** k6 (`performance/user_api_load.js`), executado fora do Cypress via `npm run test:performance`, com thresholds de SLA (`p95 < 500ms`, taxa de erro `< 1%`).
 
@@ -174,6 +176,7 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 | `5.inventory.feature` | §10.6 | 5 | Catálogo, ordenação, logout | SauceDemo inventário |
 | `6.storage.feature` | §10.7 | 4 | localStorage, cookie de sessão | SauceDemo inventário/carrinho |
 | `7.node_files.feature` | §10.8 | 3 | Node task, arquivos, shell | disco local (`cypress/reports/`) |
+| `8.network.feature` | §10.9 | 7 | Rede `@mocked` | imagens `/assets/*-1200x1500-*.jpg`, `submit.backtrace.io`, `GET /users` |
 | `v1_legacy/*.cy.js` | §10.5 | 21 | espelho legado (fora do `npm test`) | idem |
 
 ### 10.1 `1.login.feature` — Authentication & Security Tests
@@ -276,3 +279,16 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 | 1 | L:7 | Should write the cart summary to disk and read it back | Ativo |
 | 2 | L:15 | Should load the product catalog through a Node task | Ativo |
 | 3 | L:19 | Should run a shell command and read its output | Ativo |
+
+### 10.9 `8.network.feature` — Network Interception Tests (`@mocked`)
+> Cache HTTP desligado por cenário (Chromium); stub em `fixtures/stub-product.png` (40×30).
+
+| # | Local | Nome | Status |
+|---|---|---|---|
+| 1 | L:8 | Should wait for every product image to load | Ativo |
+| 2 | L:14 | Should show broken images when image requests fail | Ativo |
+| 3 | L:21 | Should replace product images with a stub fixture | Ativo |
+| 4 | L:27 | Should render product names before slow images arrive | Ativo |
+| 5 | L:35 | Should send the error report without reaching the real tracker | Ativo |
+| 6 | L:44 | Should surface a server error from a stubbed users API | Ativo |
+| 7 | L:50 | Should modify a real API response before the page reads it | Ativo |

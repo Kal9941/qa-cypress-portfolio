@@ -7,7 +7,7 @@
 ![k6](https://img.shields.io/badge/k6-Performance-7D64FF?style=for-the-badge&logo=k6&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **63 tests** (42 BDD scenarios in the default run + the 21-spec v1.0 suite kept as legacy) · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · Cypress + Cucumber + k6 · the Cypress counterpart of [playwright-e2e-portfolio](https://github.com/Kal9941/playwright-e2e-portfolio) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same functional scope.
+> **70 tests** (49 BDD scenarios in the default run + the 21-spec v1.0 suite kept as legacy) · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · Cypress + Cucumber + k6 · the Cypress counterpart of [playwright-e2e-portfolio](https://github.com/Kal9941/playwright-e2e-portfolio) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same functional scope.
 
 ---
 
@@ -15,7 +15,7 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **BDD coverage** | Gherkin features: Login 12 · Inventory 5 · Cart 6 · Checkout 5 · REST API 7 · Storage 4 · Node & files 3 | **42 scenarios** in the default run |
+| **BDD coverage** | Gherkin features: Login 12 · Inventory 5 · Cart 6 · Checkout 5 · REST API 7 · Storage 4 · Node & files 3 · Network 7 | **49 scenarios** in the default run |
 | **Security & negative paths** | SQL injection, XSS and oversized inputs, protected-page guard, logout that proves the session is gone | 12 login scenarios, 5 of them security payloads |
 | **Independent oracles** | Expected prices, 8% tax and totals computed from a catalog fixture, compared in cents | Checkout math is verified, not copied from the screen |
 | **Performance SLA** | k6 load stages on `GET /users` | The run fails when p95 goes above 500 ms or the error rate above 1% |
@@ -55,6 +55,7 @@ Page Object Model + Cucumber: Gherkin features describe behavior, thin step defi
 │   │   ├── 5.inventory.feature          # Catalog, sorting & logout
 │   │   ├── 6.storage.feature            # localStorage cart & session cookie
 │   │   ├── 7.node_files.feature         # Node task, file I/O & shell
+│   │   ├── 8.network.feature            # cy.intercept: spy, stub, delay (@mocked)
 │   │   └── v1_legacy/                   # Original v1.0 .cy.js specs (excluded from default run)
 │   ├── pages/                           # Page Object Model
 │   ├── fixtures/products.json           # Catalog oracle
@@ -100,8 +101,9 @@ Source: [`cypress/support/commands.js`](cypress/support/commands.js)
 | [`4.user_api.feature`](cypress/e2e/4.user_api.feature) | 7 | `GET` (list and by id), `POST`, `PUT`, `PATCH`, `DELETE`, `404` for an unknown user, status codes, headers, payload structure |
 | [`6.storage.feature`](cypress/e2e/6.storage.feature) | 4 | Cart seeded and read through `localStorage`, session cookie removed and set by hand (`cy.setCookie` / `cy.clearCookie`) |
 | [`7.node_files.feature`](cypress/e2e/7.node_files.feature) | 3 | Cart summary written and read back (`cy.writeFile` / `cy.readFile`), catalog loaded by a Node task (`cy.task`), shell command output (`cy.exec`) |
+| [`8.network.feature`](cypress/e2e/8.network.feature) | 7 | `cy.intercept` in the only mocked feature: image spying, 404 and stub images, delayed responses, error report to a stubbed tracker, stubbed 500 and a modified real API response |
 | [`performance/user_api_load.js`](performance/user_api_load.js) | k6 | Load stages on `GET /users` with SLA thresholds (p95 < 500 ms, errors < 1%) |
-| **Total** | **42** | BDD scenarios in the default run; with the 21 legacy specs below, 63 tests in the repository |
+| **Total** | **49** | BDD scenarios in the default run; with the 21 legacy specs below, 70 tests in the repository |
 
 The repository also keeps the original **v1.0 suite** (21 plain `.cy.js` specs in [`cypress/e2e/v1_legacy/`](cypress/e2e/v1_legacy/)) to show how the architecture evolved. It is excluded from the default run.
 

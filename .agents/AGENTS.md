@@ -14,7 +14,7 @@ Este documento rege o comportamento de qualquer agente de IA que edite, depure o
 | §1.2.1 Técnicas de diagnóstico | fontes locais de evidência (Page Object, step, screenshot, relatórios) antes de reexecutar | ao abrir qualquer investigação; `[F-FALHA]` |
 | §1.7 `[R-TOOLS]` | comandos e ferramentas de execução/inspeção do projeto | antes de rodar teste, k6 ou lint em área nova |
 | §2.3 Assinaturas de falha | o que cada mensagem/sintoma recorrente significa | `[F-FALHA]`, com o log de falha em mãos |
-| §3.3 `[R-MOCK]` | por que não há `cy.intercept`; consequências de bater em serviço público | antes de introduzir mock/intercept; falha intermitente de rede/API |
+| §3.3 `[R-MOCK]` | mock só na feature `@mocked`; cache, `res.send`, `cy.request` × intercept | antes de introduzir mock/intercept; falha intermitente de rede/API |
 | §3.5 `[R-SEL]` | hierarquia de seletores `data-test`, proibição de espera estática | antes de escolher seletor; "não encontrado"/"não visível"/"detached" |
 | §3.6 `[R-AFP]` | asserção que passa sem provar nada (`if` sem `else`, RBAC unidirecional, `should('exist')` isolado) | ao revisar ou escrever asserção |
 | §3.7 `[R-BDD]` | registro global de steps, reuso entre arquivos, suíte legada `v1_legacy`, `commands.js` | antes de criar/editar step definition ou `.feature`; erro de step ambíguo/indefinido |
@@ -173,10 +173,15 @@ Obrigatório: (1) categoria; (2) evidência; (3) causa raiz provável (1 a 3 hip
 | `` `cy.visit()` failed trying to load ... 404: Not Found `` | rota interna do SauceDemo carregada direto: a SPA responde 404 e renderiza mesmo assim → `failOnStatusCode: false` (§4.1) |
 | `` `cy.screenshot()` timed out `` no `afterEach` | hang do Electron/Windows (issue 5016 do Cypress), pior com vídeo; desde 2026-12-11 o hook engole o erro e loga `evidence: PASS screenshot skipped` → o teste segue verde (§5) |
 | `reading 'id'` no cenário + `Expected there to be a timestamp for current step` no `afterEach` | preprocessor Cucumber perdeu o estado após falha de hook com `retries` no cenário anterior → olhar o hook do cenário de antes, não este (§5) |
+| spec ~30 s mais lenta, cenários com tempo normal, nenhuma falha, todos os `PASS-*` gravados | provável `cy.screenshot()` estourando os 30 s e engolido pelo guard do `afterEach` → `ROADMAP.md` P2-11 |
 | `Error: * is not a valid URL` e o runner morre (sem cenário falho) | erro do Cypress no Chrome ao abrir spec → `ROADMAP.md` P2-09 |
 
 ### 3.3 Mocks e intercepts `[R-MOCK]`
-- **Sem `cy.intercept`/mocks:** todos os testes (UI e API) batem em serviços reais — SauceDemo (demo público) e JSONPlaceholder (API pública fake, não persiste dados). Isso implica que testes de POST/PUT/DELETE no `4.user_api.feature` validam apenas o *shape* da resposta simulada pelo JSONPlaceholder, não persistência real. Não assuma idempotência de estado entre execuções.
+- **Mock só em feature `@mocked` (2026-12-11, P2-08.07):** hoje só `8.network.feature`. As features 1–7 batem em serviço real — SauceDemo e JSONPlaceholder (fake, não persiste): POST/PUT/DELETE de `4.user_api` provam só o *shape* da resposta; não assumir estado entre execuções.
+- **`cy.request` não passa por `cy.intercept`:** para interceptar API, a chamada tem de sair da página (`win.fetch`), como em `8.network`.
+- **Cache HTTP esconde requisição (2026-12-11):** imagens do SauceDemo vêm com `max-age=600`; servidas do cache, nunca chegam ao intercept (`No request ever occurred`, flaky) → `Before`/`After` `@mocked` limpam e desligam o cache via CDP (só Chromium; Firefox a medir na Fase 6).
+- **Modificar resposta real (2026-12-11, Cypress 15.19):** `res.body = ...` em `req.continue`/`before:response` é ignorado (4 variantes medidas) → usar `res.send(novoBody)`.
+- **`error_user` (medido 2026-12-11):** adicionar Bolt T-Shirt, Fleece Jacket ou T-Shirt (Red) lança `Failed to add item to the cart.` e posta relatório multipart em `submit.backtrace.io`; backpack, bike light e onesie funcionam. Todo login posta telemetria em `events.backtrace.io`.
 
 ### 3.5 Seletores e sincronização `[R-SEL]`
 - **Prioridade de seletores:** uso obrigatório de `[data-test="..."]` (padrão da aplicação-alvo SauceDemo) ou `[data-cy]`. Proibido o uso de seletores acoplados a classes CSS, hierarquia de DOM (`div > span:nth-child(2)`) ou texto visível instável.

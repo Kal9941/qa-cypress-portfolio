@@ -10,7 +10,9 @@ class InventoryPage {
     // Third-party side menu (react-burger-menu): no data-test on the button or the container
     menuButton: () => cy.get('#react-burger-menu-btn'),
     menuContainer: () => cy.get('.bm-menu-wrap'),
-    logoutLink: () => cy.get('[data-test="logout-sidebar-link"]')
+    logoutLink: () => cy.get('[data-test="logout-sidebar-link"]'),
+    // Product images: data-test is `inventory-item-<slug>-img`
+    productImages: () => cy.get('[data-test^="inventory-item-"][data-test$="-img"]')
   };
 
   addToCart(slug) {
@@ -29,6 +31,15 @@ class InventoryPage {
   // Resolves to the list of displayed prices as numbers, in screen order
   getPrices() {
     return this.elements.itemPrices().texts().then((prices) => prices.map((price) => Number(price.replace('$', ''))));
+  }
+
+  // Yields the load state of every product image: `complete` (request settled) and `naturalWidth`
+  // (0 while pending or when broken). Chain `.should(callback)` to retry until a state is reached.
+  getImageStates() {
+    return this.elements
+      .productImages()
+      .should('have.length.greaterThan', 0)
+      .then(($images) => Cypress._.map($images, (img) => ({ complete: img.complete, width: img.naturalWidth })));
   }
 
   logout() {
