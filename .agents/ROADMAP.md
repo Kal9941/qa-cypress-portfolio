@@ -19,8 +19,8 @@
 | P1-04 | Migrar `cy.get` diretos de `2.cart.steps.js` | POM estrito: mover para Page Object | §5 P1-04 |
 | P2-03 | k6 com `POST`/`PUT`/`DELETE` | carga hoje cobre só `GET /users` | §5 P2-03 |
 | P2-04 | Testes de contrato (schema) da API | trocar asserções pontuais por schema (`ajv`/`zod`) | §5 P2-04 |
-| P2-09 | Cypress quebra no Chrome: `* is not a valid URL` | `npm test -- --browser chrome` morre na spec `2.cart`; bloqueia P2-08.12 | §5 P2-09 |
 | P2-11 | Spec ~30 s mais lenta sem falha | 2 rodadas (`5.inventory`, `3.checkout`): tempo fora dos cenários; hipótese: screenshot engolido pelo guard | §5 P2-11 |
+| P2-12 | `8.network` falha no Firefox (cache HTTP) | 3 cenários de imagem: cache não é desligado fora do Chromium; bloqueia Firefox em P2-08.12 | §5 P2-12 |
 | P2-08 | Release v5.0.0 — vitrine de recursos do Cypress | 7 fases/PRs; fecha P2-01, P2-02, P2-06 e P2-07 | §5 P2-08 |
 | P2-08.01 | ✅ F1 · Comandos customizados | `getByTestId` (query), `texts` (child), `login` (parent), overwrite do `type` | plano Task 1 |
 | P2-08.02 | ✅ F1 · Tags, filtro e retries | `@smoke`/`@regression`/`@api`; `npm test` exclui `@visual`; `retries` 2/0 | plano Task 2 |
@@ -78,11 +78,11 @@
 #### P2-04 · Testes de contrato (schema) da API
 - Avaliar testes de contrato (schema validation, ex. via `ajv` ou `zod`) para as respostas da API JSONPlaceholder, hoje validadas apenas por asserções pontuais de propriedade (`expect(response.body).to.have.property(...)`).
 
-#### P2-09 · Cypress quebra no Chrome: `* is not a valid URL`
-- 2026-12-11: `npm test -- --browser chrome` (Cypress 15.19, Chrome local) aborta o processo inteiro ao abrir `2.cart.feature` (2 de 5) com `Error: * is not a valid URL` no lado Node do Cypress (stack `<embedded>`), 3/3 rodadas; nenhum cenário falha, o runner morre. Não investigado: suspeitas a medir — `chromeWebSecurity: false`, versão do Chrome × Cypress 15.19, `cypress-on-fix`/eventos novos da Task 3 (rodar no Chrome com a árvore de `main` para separar). Bloqueia a matriz de navegadores (P2-08.12).
-
 #### P2-11 · Spec ~30 s mais lenta sem falha
 - 2026-12-11: `npm test` com 1 spec por rodada ~30 s acima do normal (`5.inventory` 35 s; `3.checkout` 39 s), com cenários somando < 8 s no JUnit, nenhuma falha e todos os `PASS-*` gravados. Hipótese (não provada): `cy.screenshot()` do `afterEach` estoura os 30 s, o guard engole e o arquivo é escrito depois. Medir antes de mexer: logar duração da captura (`after:screenshot`) ou baixar o `timeout` do screenshot e ver se o atraso cai.
+
+#### P2-12 · `8.network` falha no Firefox (cache HTTP)
+- 2026-12-11, Cypress 15.21.2, Firefox 160 local: suíte 46/49; falham `Should show broken images...`, `Should replace product images...` (`No request ever occurred`) e `Should render product names before slow images arrive` (`expected 640 to equal 0`). Causa: o `Before @mocked` só limpa/desliga o cache via CDP no Chromium; no Firefox as imagens (`max-age=600`) vêm do cache e não passam pelo intercept. Opções a medir: forçar `no-store` nas respostas de imagem desde o primeiro carregamento da spec, preferência do Firefox que desliga o cache, ou guarda documentada no step (`Cypress.isBrowser('firefox')`) em vez de `.skip`.
 
 #### P2-08 · Release v5.0.0 — vitrine de recursos do Cypress
 - Objetivo (operador, 2026-12-11): mostrar a recrutadores o repertório máximo do Cypress. Abordagem C: infra transversal na suíte atual + features `6`–`12` só para recursos que pedem cenário próprio + índice "Recurso → arquivo + cenário" no README. Fim da paridade 1:1 com o `playwright-e2e-portfolio`.
