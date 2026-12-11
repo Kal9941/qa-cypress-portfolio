@@ -170,7 +170,9 @@ Obrigatório: (1) categoria; (2) evidência; (3) causa raiz provável (1 a 3 hip
 | Sintoma | Causa provável |
 |---|---|
 | `` `cy.visit()` failed trying to load ... 404: Not Found `` | rota interna do SauceDemo carregada direto: a SPA responde 404 e renderiza mesmo assim → `failOnStatusCode: false` (§4.1) |
-| `` `cy.screenshot()` timed out waiting `30000ms` `` + resto da feature skipped | hook de evidência do `afterEach` (`e2e.js`), não o cenário → `ROADMAP.md` P2-07 |
+| `` `cy.screenshot()` timed out waiting `30000ms` `` + resto da feature skipped | hook de evidência do `afterEach` (`e2e.js`), não o cenário; é hang do Electron (60000 ms também estoura, 2026-12-11) → `ROADMAP.md` P2-07 |
+| `reading 'id'` no cenário + `Expected there to be a timestamp for current step` no `afterEach` | preprocessor Cucumber perdeu o estado após falha de hook com `retries` no cenário anterior → olhar o cenário de antes, não este → `ROADMAP.md` P2-10 |
+| `Error: * is not a valid URL` e o runner morre (sem cenário falho) | erro do Cypress no Chrome ao abrir spec → `ROADMAP.md` P2-09 |
 
 ### 3.3 Mocks e intercepts `[R-MOCK]`
 - **Sem `cy.intercept`/mocks:** todos os testes (UI e API) batem em serviços reais — SauceDemo (demo público) e JSONPlaceholder (API pública fake, não persiste dados). Isso implica que testes de POST/PUT/DELETE no `4.user_api.feature` validam apenas o *shape* da resposta simulada pelo JSONPlaceholder, não persistência real. Não assuma idempotência de estado entre execuções.
@@ -188,7 +190,8 @@ Obrigatório: (1) categoria; (2) evidência; (3) causa raiz provável (1 a 3 hip
 ### 3.7 Cucumber, steps e suíte legada `[R-BDD]`
 - **BDD como camada primária, `.cy.js` como legado paralelo:** a partir da v2.0, a suíte oficial roda via `.feature`/Cucumber. Os arquivos equivalentes em `cypress/e2e/v1_legacy/*.cy.js` são preservados intencionalmente e **excluídos do run padrão** via `excludeSpecPattern` em `cypress.config.js`. Não delete a pasta legada e não a inclua silenciosamente em execuções de CI.
 - **Reutilização implícita de steps entre arquivos:** `3.checkout.steps.js` depende de steps definidos em `2.cart.steps.js` (login, adicionar ao carrinho) via registro global do Cucumber — não há import direto. Ao editar step definitions, buscar por duplicação de texto de step em todos os arquivos de `cypress/support/step_definitions/` antes de criar um novo, pois o Cucumber falha silenciosamente/ambiguamente em caso de steps duplicados com wording diferente mas semântica igual.
-- **`cypress/support/commands.js` é o boilerplate padrão do Cypress**, sem comandos customizados reais implementados. Antes de duplicar lógica de login/ação repetida em múltiplos step definitions, considerar extrair para um comando customizado aqui.
+- **Comandos customizados (`cypress/support/commands.js`, 2026-12-11, P2-08.01):** `cy.getByTestId` (query via `addQuery`, com retry), `.texts()` (child, `innerText` trimado), `cy.login` (parent, delega ao `LoginPage`), overwrite do `type` com `{ sensitive: true }` (mascara no log). Comando novo só entra se um Page Object/step usar; seletor continua no Page Object (`[R-POM]`).
+- **Config do preprocessor (2026-12-11, P2-08.02):** sintoma: `filterSpecs`/`omitFiltered` sem efeito (filtrados viram pending) → causa: o cosmiconfig do `@badeball` procura `.cypress-cucumber-preprocessorrc.json` (ou chave no `package.json`), nunca `.cucumberrc.json` → regra: config do preprocessor só nesse arquivo; filtrar por tag com `--env tags="<expr>"`. Detalhe: `PROJECT_CONTEXT.md` §4.
 
 ## 4. Heurísticas do sistema `[R-UI]`
 ### 4.1 SauceDemo (UI)
@@ -203,5 +206,6 @@ Obrigatório: (1) categoria; (2) evidência; (3) causa raiz provável (1 a 3 hip
 
 ## 5. Relatórios, runner e diagnóstico `[R-ERR]`
 - **Evidência automática apenas para UI, apenas em sucesso:** o hook global `afterEach` em `cypress/support/e2e.js` captura screenshot somente de testes que passaram e cujo `suiteName` não contenha `"API REST"`. Isso significa que falhas não geram screenshot automático próprio deste hook (Cypress ainda gera o screenshot padrão de falha via `screenshotOnRunFailure`, mas essa opção está desligada em `cypress.config.js` — falhas atualmente não geram evidência visual automática). Registrado como risco de observabilidade no `ROADMAP.md` (P2-02).
-- **Filtro `"API REST"` não pega a suíte BDD (2026-12-10, leitura de código):** a Feature ativa se chama `REST API - Users Endpoint Tests` (`4.user_api.feature:1`); só o legado usa `API REST - ...`. Logo os 4 cenários de API do BDD geram screenshot `PASS-*` vazio. Regra: ao renomear suíte/Feature, conferir o filtro do `afterEach`. Backlog: `ROADMAP.md` P2-06.
+- **Filtro `"API REST"` não pega a suíte BDD (2026-12-10, leitura de código):** a Feature ativa se chama `REST API - Users Endpoint Tests` (`4.user_api.feature:2`); só o legado usa `API REST - ...`. Logo os 4 cenários de API do BDD geram screenshot `PASS-*` vazio. Regra: ao renomear suíte/Feature, conferir o filtro do `afterEach`. Backlog: `ROADMAP.md` P2-06.
+- **Um handler por evento Node (2026-12-11, P2-08.03, código ainda não commitado):** o Cypress guarda só o último `on('before:run'|'after:spec'|'after:run')`; cucumber e mochawesome já ouvem esses eventos → regra: `setupNodeEvents` envolve o `on` com `cypress-on-fix` antes de registrar qualquer handler; conferir que o relatório HTML ainda é gerado.
 - Reporters: `cypress-multi-reporters` → Mochawesome (`cypress/reports/html/`, `report_[datetime]`) + JUnit (`cypress/reports/junit/results-[hash].xml`). `npm test` apaga os relatórios anteriores no `pretest`.
