@@ -1,4 +1,5 @@
 const fs = require("fs");
+const path = require("path");
 const { defineConfig } = require("cypress");
 const createBundler = require("@bahmutov/cypress-esbuild-preprocessor");
 const { addCucumberPreprocessorPlugin } = require("@badeball/cypress-cucumber-preprocessor");
@@ -81,6 +82,11 @@ module.exports = defineConfig({
         log(message) {
           console.log(message);
           return null;
+        },
+        // Reads the catalog fixture straight from disk on the Node side (no browser involved)
+        readCatalogFromDisk() {
+          const file = path.join(config.fixturesFolder, 'products.json');
+          return JSON.parse(fs.readFileSync(file, 'utf8'));
         },
       });
 

@@ -33,9 +33,11 @@ Contagem estrita de blocos `Scenario` (BDD) e `it()` (legado):
 | `3.checkout.feature` | 5 | Checkout | BDD ativo |
 | `4.user_api.feature` | 7 | API REST `/users` | BDD ativo |
 | `5.inventory.feature` | 5 | Catálogo, ordenação, logout | BDD ativo |
-| **Subtotal BDD (executado por `npm test`)** | **35** | | paridade funcional com `playwright-e2e-portfolio` (login 12 · inventory 5 · cart 6 · checkout 5 · API 7) |
+| `6.storage.feature` | 4 | localStorage e cookie de sessão (v5) | BDD ativo |
+| `7.node_files.feature` | 3 | `cy.writeFile`/`readFile`, `cy.task`, `cy.exec` (v5) | BDD ativo |
+| **Subtotal BDD (executado por `npm test`)** | **42** | | 35 de paridade com `playwright-e2e-portfolio` (login 12 · inventory 5 · cart 6 · checkout 5 · API 7) + 7 da vitrine v5 (storage 4 · node/arquivos 3) |
 | `v1_legacy/*.cy.js` (4 arquivos) | 21 | espelho 1:1 dos 21 cenários da v2/v3 | excluído do run padrão por `excludeSpecPattern` |
-| **Total no repositório** | **56** | | |
+| **Total no repositório** | **63** | | |
 
 Estado atual de exceções (desativados, `.only`/`.skip`): ver `ROADMAP.md` §1. Histórico: `LOGS.md` §1.
 
@@ -58,6 +60,8 @@ cypress/
 │   ├── 3.checkout.feature       # BDD — Fluxo de checkout (5 cenários)
 │   ├── 4.user_api.feature       # BDD — CRUD REST API (7 cenários)
 │   ├── 5.inventory.feature      # BDD — Catálogo, ordenação e logout (5 cenários)
+│   ├── 6.storage.feature        # BDD — localStorage e cookie de sessão (4 cenários)
+│   ├── 7.node_files.feature     # BDD — cy.task, arquivos e cy.exec (3 cenários)
 │   └── v1_legacy/                # Specs .cy.js tradicionais — EXCLUÍDAS do run padrão
 ├── pages/                        # Page Object Model — locators + ações de UI
 │   ├── 1.LoginPage.js
@@ -69,7 +73,7 @@ cypress/
 ├── reports/                      # Relatórios gerados (html/ Mochawesome, junit/ JUnit XML) — não versionar conteúdo gerado
 ├── screenshots/                  # Evidências de execução (PASS-*.png), geradas pelo hook global
 └── support/
-    ├── commands.js                # Comandos customizados (getByTestId, texts, login, overwrite do type)
+    ├── commands.js                # Comandos customizados (getByTestId, texts, login, loginBySession, overwrite do type)
     ├── e2e.js                     # Hook global afterEach — PASS-* em sucesso, diagnóstico em falha
     ├── failureDiagnostics.js      # .txt por teste falho (erro, URL, DOM) em cypress/reports/failures/
     └── step_definitions/          # Step definitions Cucumber, uma por feature
@@ -113,7 +117,7 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 - **Page Object Model (POM):** classes em `cypress/pages/*.js`, uma por página/fluxo de UI.
 - **Legado preservado:** `cypress/e2e/v1_legacy/*.cy.js` — specs tradicionais Mocha/Cypress (v1.0, pré-BDD), mantidas para referência histórica, **excluídas do run padrão**.
 
-**Estratégia de autenticação:** login via UI, refeito a cada cenário através do step `Given the user is logged in and on the inventory page` (`cypress/support/step_definitions/2.cart.steps.js:6`). **Não há uso de `cy.session()`** — nenhuma sessão é cacheada entre testes.
+**Estratégia de autenticação:** o step `Given the user is logged in and on the inventory page` (`cypress/support/step_definitions/2.cart.steps.js`), usado pelas features 2, 3 e 5, chama `cy.loginBySession` (`cy.session` com `validate` pelo cookie `session-username` e `cacheAcrossSpecs`) e abre `/inventory.html`. A `1.login.feature` faz login via UI sem cache, para não mascarar regressão de autenticação.
 
 **Oráculos independentes (v4.0):** preços, imposto de 8%, totais e ordenações são calculados a partir de `cypress/fixtures/products.json` (em centavos), nunca lidos da tela sob teste.
 
@@ -168,6 +172,8 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 | `3.checkout.feature` | §10.3 | 5 | Checkout | SauceDemo checkout |
 | `4.user_api.feature` | §10.4 | 7 | API REST | `GET/POST/PUT/PATCH/DELETE /users` |
 | `5.inventory.feature` | §10.6 | 5 | Catálogo, ordenação, logout | SauceDemo inventário |
+| `6.storage.feature` | §10.7 | 4 | localStorage, cookie de sessão | SauceDemo inventário/carrinho |
+| `7.node_files.feature` | §10.8 | 3 | Node task, arquivos, shell | disco local (`cypress/reports/`) |
 | `v1_legacy/*.cy.js` | §10.5 | 21 | espelho legado (fora do `npm test`) | idem |
 
 ### 10.1 `1.login.feature` — Authentication & Security Tests
@@ -251,3 +257,22 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 | 3 | L:18 | Should sort products by price from high to low | Ativo |
 | 4 | L:22 | Should sort products by name from Z to A | Ativo |
 | 5 | L:26 | Should log out and return to the login page | Ativo |
+
+### 10.7 `6.storage.feature` — Browser Storage & Session Cookie Tests
+> Sem sessão cacheada. Ids do carrinho medidos em 2026-12-11 e gravados em `fixtures/products.json` (`id`).
+
+| # | Local | Nome | Status |
+|---|---|---|---|
+| 1 | L:9 | Should render cart items seeded directly in localStorage | Ativo |
+| 2 | L:18 | Should persist the cart in localStorage after adding items through the UI | Ativo |
+| 3 | L:25 | Should redirect to login when the session cookie is removed | Ativo |
+| 4 | L:33 | Should open the inventory when the session cookie is set manually | Ativo |
+
+### 10.8 `7.node_files.feature` — Node Tasks, Files & Shell Tests
+> Task `readCatalogFromDisk` em `cypress.config.js`; resumo do carrinho gravado em `cypress/reports/cart-summary.json`.
+
+| # | Local | Nome | Status |
+|---|---|---|---|
+| 1 | L:7 | Should write the cart summary to disk and read it back | Ativo |
+| 2 | L:15 | Should load the product catalog through a Node task | Ativo |
+| 3 | L:19 | Should run a shell command and read its output | Ativo |

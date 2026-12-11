@@ -1,3 +1,5 @@
+const CART_STORAGE_KEY = 'cart-contents';
+
 class CartPage {
   elements = {
     cartBadge: () => cy.get('[data-test="shopping-cart-badge"]'),
@@ -18,6 +20,20 @@ class CartPage {
   // Resolves to the list of item names in the cart, in screen order
   getItemNames() {
     return this.elements.itemNames().texts();
+  }
+
+  // The app keeps the cart as a JSON array of product ids in localStorage['cart-contents']
+  seedCart(ids) {
+    cy.window().its('localStorage').invoke('setItem', CART_STORAGE_KEY, JSON.stringify(ids));
+  }
+
+  // Resolves to the product ids stored in the cart, in insertion order ([] when the key is absent)
+  readCart() {
+    return cy
+      .window()
+      .its('localStorage')
+      .invoke('getItem', CART_STORAGE_KEY)
+      .then((raw) => JSON.parse(raw || '[]'));
   }
 }
 
