@@ -1,211 +1,185 @@
-# Cypress E2E Automation & Performance Portfolio (v4.0)
+# 🌲 Cypress Portfolio — Web E2E, REST API & k6 Performance
 
-<p align="left">
-  <a href="https://github.com/Kal9941/qa-cypress-portfolio/actions/workflows/cypress.yml" target="_blank" style="text-decoration: none;">
-    <img src="https://img.shields.io/github/actions/workflow/status/Kal9941/qa-cypress-portfolio/cypress.yml?branch=main&label=Cypress%20Tests%20Pipeline&logo=github&style=for-the-badge" alt="Cypress Tests Pipeline Status" />
-  </a>
-  <img src="https://img.shields.io/badge/Node.js-v18%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js Version" />
-  <img src="https://img.shields.io/badge/Cypress-v13%2B-17202C?style=for-the-badge&logo=cypress&logoColor=white" alt="Cypress Version" />
-  <img src="https://img.shields.io/badge/k6-Performance-7D64FF?style=for-the-badge&logo=k6&logoColor=white" alt="k6 Performance" />
-  <img src="https://img.shields.io/badge/BDD-Cucumber%20Gherkin-23D96C?style=for-the-badge&logo=cucumber&logoColor=white" alt="Cucumber BDD" />
-  <img src="https://img.shields.io/badge/AI%20Governance-.agents%20Framework-blueviolet?style=for-the-badge" alt="AI Governance" />
-</p>
+[![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/qa-cypress-portfolio/cypress.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/Kal9941/qa-cypress-portfolio/actions/workflows/cypress.yml)
+![Cypress](https://img.shields.io/badge/Cypress-15-17202C?style=for-the-badge&logo=cypress&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-Node%2020%2B-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Cucumber](https://img.shields.io/badge/BDD-Cucumber-23D96C?style=for-the-badge&logo=cucumber&logoColor=white)
+![k6](https://img.shields.io/badge/k6-Performance-7D64FF?style=for-the-badge&logo=k6&logoColor=white)
+[![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **How to trigger a new execution in GitHub Actions:**
-> 1. Click the status badge above to go directly to the **[Actions/Cypress E2E Tests Pipeline](https://github.com/Kal9941/qa-cypress-portfolio/actions/workflows/cypress.yml)** tab.
-> 2. On the right side of the page, click the **Run workflow** button.
-> 3. Select the target branch (`main`) and confirm by clicking **Run workflow**.
+> **56 tests** (35 BDD scenarios in the default run + the 21-spec v1.0 suite kept as legacy) · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · Cypress + Cucumber + k6 · the Cypress counterpart of [playwright-e2e-portfolio](https://github.com/Kal9941/playwright-e2e-portfolio) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same functional scope.
 
 ---
 
-## ⚡ Executive Summary & Engineering ROI
+## ⚡ Executive Summary
 
-This repository demonstrates a clean, production-grade test automation and performance framework designed for both executive scannability and deep engineering rigor.
-
-| Capability / Metric | Technical Implementation | Value Delivered |
+| Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Unified Coverage** | **35 BDD scenarios** (login 12 · inventory 5 · cart 6 · checkout 5 · REST API 7) + Load Testing | Complete quality lifecycle across functional and non-functional layers |
-| **BDD Architecture** | Gherkin `.feature` + Esbuild Preprocessor | High-speed compilation with clear human-readable business specs |
-| **Performance SLA** | **k6 load test engine** ($p95 < 500\text{ms}$, error $< 1\%$) | Continuous validation of API responsiveness and throughput limits |
-| **Dynamic Test Data** | `@faker-js/faker` synthetic data generation | Zero collision in checkout forms and mutation endpoints |
-| **Independent Oracles** | Product catalog fixture (`products.json`) | Prices, 8% tax, totals and sort orders are computed from the catalog, never read from the screen under test |
-| **Clean Observability** | Timestamped HTML reports + automatic UI screenshot hooks | Clean executive reporting without manual code clutter |
-| **AI Agent Governance** | Governed by `.agents/` Hot/Cold framework rules | Deterministic agent memory and circuit breaker discipline |
+| **BDD coverage** | Gherkin features: Login 12 · Inventory 5 · Cart 6 · Checkout 5 · REST API 7 | **35 scenarios** in the default run |
+| **Security & negative paths** | SQL injection, XSS and oversized inputs, protected-page guard, logout that proves the session is gone | 12 login scenarios, 5 of them security payloads |
+| **Independent oracles** | Expected prices, 8% tax and totals computed from a catalog fixture, compared in cents | Checkout math is verified, not copied from the screen |
+| **Performance SLA** | k6 load stages on `GET /users` | The run fails when p95 goes above 500 ms or the error rate above 1% |
+| **Maintainable architecture** | Selectors only in Page Objects (`data-test`), thin steps, custom commands added only when a test uses them | 4 custom commands, one of each Cypress kind (query, child, parent, overwrite) |
+| **CI** | GitHub Actions on every push and pull request | HTML (Mochawesome) and JUnit reports kept as artifacts |
+| **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Startup context 44% smaller than the full memory ([measured](https://github.com/Kal9941/agents-context-framework#-measured-on-the-production-projects)) |
 
 ---
 
-## 🔍 Curated Code Tour (Architecture Deep Dive)
+## 🔍 Code Tour
 
-For technical recruiters and SDET hiring managers reviewing code craft and structure:
-
-* **[cypress/pages/](cypress/pages/):** Strict Page Object Model implementations ([LoginPage.js](cypress/pages/1.LoginPage.js), [CartPage.js](cypress/pages/2.CartPage.js), [CheckoutPage.js](cypress/pages/3.CheckoutPage.js), [InventoryPage.js](cypress/pages/5.InventoryPage.js)) isolating `[data-test]` selectors from assertion logic.
-* **[cypress/e2e/](cypress/e2e/):** Gherkin BDD specifications covering Authentication ([1.login.feature](cypress/e2e/1.login.feature)), Cart state management ([2.cart.feature](cypress/e2e/2.cart.feature)), Checkout transactions ([3.checkout.feature](cypress/e2e/3.checkout.feature)), full REST API lifecycle ([4.user_api.feature](cypress/e2e/4.user_api.feature)), and catalog sorting & logout ([5.inventory.feature](cypress/e2e/5.inventory.feature)).
-* **[performance/user_api_load.js](performance/user_api_load.js):** k6 performance scenario evaluating API throughput and enforcing strict response-time SLA thresholds.
-* **[cypress/support/e2e.js](cypress/support/e2e.js):** Global test harness managing automated screenshot capture on successful UI runs and test isolation hooks.
-* **[cypress/e2e/v1_legacy/](cypress/e2e/v1_legacy/):** Preserved traditional JavaScript Cypress specs (`.cy.js`) demonstrating architectural evolution from v1.0 to v3.0 BDD.
-
----
-
-## 🚀 Features & Scope
-
-* **Behavior-Driven Development (BDD):** Feature scenarios written in Gherkin (`.feature`) using `@badeball/cypress-cucumber-preprocessor`, bridging technical specifications with business domain rules.
-* **API Performance & Load Testing:** Integrated **k6** engine executing load scenarios against REST endpoints, measuring response times, throughput, and evaluating strict SLA thresholds ($p(95) < 500\text{ms}$, error rate $< 1\%$).
-* **Dynamic Test Data Generation:** Integration with `@faker-js/faker` for non-deterministic test data (names, emails, postal codes, usernames) across UI checkout forms and API mutation payloads (`POST`/`PUT`).
-* **Authentication & Security Module (12):** Validates successful logins, locked out and invalid credentials, empty inputs, the direct-access guard on protected pages, and security injection vectors (SQL Injection, XSS, payload length limits).
-* **Inventory Module (5):** Validates the full product catalog against a fixture oracle, price and name sorting, and logout with proof that the session is really gone.
-* **E-Commerce Cart Module (6):** Validates adding/removing single and multiple items, badge counter state synchronization, button state toggling, and cart persistence across a page reload.
-* **End-to-End Checkout Module (5):** Validates the complete multi-item flow to order placement, item total / 8% tax / grand total against the catalog (in cents), and each required field.
-* **REST API CRUD Module (7):** Full HTTP verb coverage (`GET` list and by id, `POST`, `PUT`, `PATCH`, `DELETE`), the `404` path for an unknown user, response status codes, payload structures, headers, and state passing using Cypress aliases (`@apiResponse`).
-* **Page Object Model (POM):** Clean separation of DOM element locators and page interaction mechanisms from assertion logic.
-* **Global Evidence Lifecycle:** Automated `afterEach` hook capturing viewport evidence for passed UI tests without polluting spec code with manual `cy.screenshot()` invocations.
-* **Automated ISO Timestamped Reporting:** Generates clean HTML/JUnit reports with ISO 8601 timestamps (`report_YYYY-MM-dd_HH-mm-ss`), visual charts, and embedded screenshots archived in GitHub Actions artifacts.
-* **Workspace Housekeeping:** Automated pre-test scripts (`rimraf`) cleaning stale execution artifacts prior to new runs.
+* **[`cypress/pages/`](cypress/pages/):** Page Objects. They are the only place that holds selectors and UI actions.
+* **[`cypress/e2e/`](cypress/e2e/):** Gherkin specifications, one feature per business area.
+* **[`cypress/support/step_definitions/`](cypress/support/step_definitions/):** thin step definitions that connect Gherkin steps to Page Objects and API calls.
+* **[`cypress/support/commands.js`](cypress/support/commands.js):** custom commands (v5.0).
+* **[`cypress/fixtures/products.json`](cypress/fixtures/products.json):** the catalog oracle (names, prices in cents, tax rate).
+* **[`performance/user_api_load.js`](performance/user_api_load.js):** k6 load scenario with SLA thresholds.
+* **[`cypress.config.js`](cypress.config.js):** reporters, retries, legacy exclusion and preprocessor setup.
 
 ---
 
-## 🛠️ Tech Stack
+## 🏗️ Architecture
 
-* **E2E & API Framework:** [Cypress](https://www.cypress.io/)
-* **Performance & Load Testing:** [k6 (Grafana)](https://k6.io/)
-* **Design Patterns:** Page Object Model (POM) & BDD (Cucumber / Gherkin)
-* **Language & Runtime:** JavaScript (Node.js)
-* **Continuous Integration (CI/CD):** GitHub Actions
-* **Reporting Engines:** `cypress-mochawesome-reporter`, `mocha-junit-reporter`
-* **Target Applications:** [SauceDemo](https://www.saucedemo.com/) (Web E2E) & [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API)
-* **Utilities & Tooling:** `@faker-js/faker`, `@badeball/cypress-cucumber-preprocessor`, `@bahmutov/cypress-esbuild-preprocessor`, `dotenv`, `rimraf`
+Page Object Model + Cucumber: Gherkin features describe behavior, thin step definitions call Page Objects (UI) or `cy.request` (API), and the expected values come from the catalog fixture, never from the screen under test.
 
----
-
-## 📁 Project Structure
+### 📁 Project Structure
 
 ```text
-├── .github/
-│   └── workflows/
-│       └── cypress.yml            # GitHub Actions CI/CD Pipeline
+├── .github/workflows/cypress.yml        # CI pipeline (GitHub Actions)
+├── .agents/                             # Rulebook and backlog for AI-assisted development
 ├── cypress/
 │   ├── e2e/
-│   │   ├── v1_legacy/             # Preserved v1.0 traditional Cypress specs (.cy.js)
-│   │   ├── 1.login.feature        # BDD Authentication & Security Features
-│   │   ├── 2.cart.feature         # BDD Shopping Cart Features
-│   │   ├── 3.checkout.feature     # BDD End-to-End Checkout Features
-│   │   ├── 4.user_api.feature     # BDD REST API Integration Features
-│   │   └── 5.inventory.feature    # BDD Catalog, Sorting & Logout Features
-│   ├── pages/                     # Page Object Model (POM) Locator & Action Classes
-│   │   ├── 1.LoginPage.js
-│   │   ├── 2.CartPage.js
-│   │   ├── 3.CheckoutPage.js
-│   │   └── 5.InventoryPage.js
-│   ├── fixtures/                  # Product catalog oracle (products.json)
-│   ├── reports/                   # Generated Execution Reports & HTML Assets
-│   └── support/                   # Step Definitions & Framework Extensions
-│       ├── step_definitions/      # Gherkin Step Definitions mapping to UI/API actions
-│       └── e2e.js
-├── performance/                   # k6 Load & Performance Test Scripts
-│   └── user_api_load.js
-├── .gitignore                     # Excluded workspace artifacts
-├── .cucumberrc.json               # Cucumber Preprocessor Configuration
-├── cypress.config.js              # Cypress & Reporter Configurations
-├── package-lock.json
-├── package.json                   # Project Dependencies & Executable Scripts
-└── README.md
+│   │   ├── 1.login.feature              # Authentication & security
+│   │   ├── 2.cart.feature               # Shopping cart
+│   │   ├── 3.checkout.feature           # End-to-end checkout
+│   │   ├── 4.user_api.feature           # REST API CRUD
+│   │   ├── 5.inventory.feature          # Catalog, sorting & logout
+│   │   └── v1_legacy/                   # Original v1.0 .cy.js specs (excluded from default run)
+│   ├── pages/                           # Page Object Model
+│   ├── fixtures/products.json           # Catalog oracle
+│   └── support/
+│       ├── step_definitions/            # Cucumber step definitions
+│       ├── commands.js                  # Custom commands
+│       └── e2e.js                       # Global hooks
+├── performance/user_api_load.js         # k6 load test
+├── .cypress-cucumber-preprocessorrc.json # Step paths and tag filtering
+└── cypress.config.js                    # Cypress, reporters and retries
 ```
+
+### 🧩 Custom Commands (v5.0)
+
+| Command | Type | Where it is used | Why |
+| :--- | :--- | :--- | :--- |
+| `cy.getByTestId(id)` | Query (`addQuery`) | [`1.LoginPage.js`](cypress/pages/1.LoginPage.js) | Retries like `cy.get`, so chained assertions keep retrying |
+| `.texts()` | Child | Cart, Checkout and Inventory Page Objects | Gets the trimmed visible text of a list, in DOM order |
+| `cy.login(user, pass)` | Parent | [`2.cart.steps.js`](cypress/support/step_definitions/2.cart.steps.js) | Shared login step that still goes through the Page Object |
+| `type(..., { sensitive: true })` | Overwrite | Password field | Types the real value but hides it in the Command Log |
+
+Source: [`cypress/support/commands.js`](cypress/support/commands.js)
+
+### 🛠️ Tech Stack
+
+* **Testing:** Cypress 15, `@badeball/cypress-cucumber-preprocessor`, k6
+* **Build:** esbuild (`@bahmutov/cypress-esbuild-preprocessor`)
+* **Data:** `@faker-js/faker`, JSON fixtures
+* **Reporting:** `cypress-multi-reporters`, `cypress-mochawesome-reporter`, `mocha-junit-reporter`
+* **CI/CD:** GitHub Actions
+* **Language:** JavaScript (Node.js)
 
 ---
 
-## ⚙️ Prerequisites & Installation
+## 🧪 Test Distribution
 
-### 1. Prerequisites
-Ensure you have **Node.js** (v18 or higher), **Git**, and **k6** installed on your machine.
+| Suite | Scenarios | What it validates |
+| :--- | :---: | :--- |
+| [`1.login.feature`](cypress/e2e/1.login.feature) | 12 | Valid login, locked-out and invalid users, empty fields, protected-page guard, SQL injection / XSS / oversized inputs |
+| [`5.inventory.feature`](cypress/e2e/5.inventory.feature) | 5 | Full catalog compared with the fixture, sorting by price and name, logout with session invalidation |
+| [`2.cart.feature`](cypress/e2e/2.cart.feature) | 6 | Adding and removing single and multiple items, badge counter, button state, cart kept after reload |
+| [`3.checkout.feature`](cypress/e2e/3.checkout.feature) | 5 | Multi-item order, item total / 8% tax / grand total checked against the catalog, required-field validation |
+| [`4.user_api.feature`](cypress/e2e/4.user_api.feature) | 7 | `GET` (list and by id), `POST`, `PUT`, `PATCH`, `DELETE`, `404` for an unknown user, status codes, headers, payload structure |
+| [`performance/user_api_load.js`](performance/user_api_load.js) | k6 | Load stages on `GET /users` with SLA thresholds (p95 < 500 ms, errors < 1%) |
+| **Total** | **35** | BDD scenarios in the default run; with the 21 legacy specs below, 56 tests in the repository |
 
-* **k6 Installation (Windows Winget):**
-```powershell
-winget install k6 --source winget
-```
+The repository also keeps the original **v1.0 suite** (21 plain `.cy.js` specs in [`cypress/e2e/v1_legacy/`](cypress/e2e/v1_legacy/)) to show how the architecture evolved. It is excluded from the default run.
 
-### 2. Install Dependencies
-Clone the repository and install required npm packages:
+---
+
+## ⚙️ Getting Started
+
+**Prerequisites:** Node.js 20+, Git and [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) (only for the performance test).
+
 ```bash
 git clone https://github.com/Kal9941/qa-cypress-portfolio.git
 cd qa-cypress-portfolio
 npm install
 ```
 
----
+On Windows, k6 can be installed with `winget install k6 --source winget`.
 
-## 🧪 Executing Tests
+### Running the Tests
 
-### Execute All E2E & API BDD Test Suites (Headless CLI)
-Triggers workspace cleanup, executes all BDD `.feature` specs, captures evidence, and builds timestamped HTML reports:
-```bash
-npm test
-```
+| Command | What it runs |
+| :--- | :--- |
+| `npm test` | Full BDD suite, headless (cleans old reports first) |
+| `npm run test:smoke` | `@smoke`: one critical path per feature |
+| `npm run test:regression` | `@regression`: every BDD feature |
+| `npx cypress run --env tags="@api"` | Any Cucumber tag expression |
+| `npx cypress run --spec "cypress/e2e/4.user_api.feature"` | A single feature |
+| `npm run test:performance` | k6 load test with SLA thresholds |
+| `npx cypress run --spec "cypress/e2e/v1_legacy/*.cy.js"` | Legacy v1.0 suite |
+| `npx cypress open` | Interactive Test Runner |
 
-### Execute API Performance & Load Tests (k6)
-Runs the k6 load simulation script measuring response latency, throughput, and SLA thresholds:
-```bash
-npm run test:performance
-```
+Scenarios removed by a tag filter are left out of the run (they do not show up as pending). In headless runs, failed tests are retried up to 2 times.
 
-### Execute Specific Test Feature
-```bash
-npx cypress run --spec "cypress/e2e/4.user_api.feature"
-```
+### 📊 Test Reports
 
-### Execute Legacy v1.0 Suite
-To run the traditional Cypress specification architecture preserved in `v1_legacy/`:
-```bash
-npx cypress run --spec "cypress/e2e/v1_legacy/*.cy.js"
-```
+Each `npm test` run produces:
 
-### Open Cypress Interactive Test Runner (UI)
-For visual debugging within the Cypress browser interface:
-```bash
-npx cypress open
-```
+* **HTML report** (Mochawesome) in `cypress/reports/html/`, with charts, timestamped as `report_YYYY-MM-DD_HH-mm-ss`, and screenshots of passed UI tests embedded;
+* **JUnit XML** in `cypress/reports/junit/`, ready for any CI dashboard.
+
+Automatic screenshots and diagnostics **on failure** are part of v5.0 F1.
 
 ---
 
-## ⚙️ CI/CD Pipeline (GitHub Actions)
+## 🔄 CI/CD
 
-The repository integrates a GitHub Actions pipeline (`.github/workflows/cypress.yml`) that triggers automatically on every `push` or `pull_request` targeting `main`.
-* **Headless Execution:** Runs the full suite in a containerized Linux environment.
-* **Artifact Archiving:** Uploads Mochawesome HTML reports and failure screenshots directly to the Actions run summary.
+[GitHub Actions](.github/workflows/cypress.yml) runs the suite on every `push` and `pull_request` to `main`, on Ubuntu with Node.js 24. Mochawesome HTML and JUnit XML reports are uploaded as build artifacts. You can also start a run manually: open the **[Actions tab](https://github.com/Kal9941/qa-cypress-portfolio/actions/workflows/cypress.yml)** → **Run workflow** → `main`.
+
+A multi-browser matrix (Chrome, Firefox, Edge) is planned for v5.0 F6.
 
 ---
 
 ## 🤖 AI Agent Governance (`.agents/`)
 
-This portfolio repository integrates the **Agents Context Framework (ACF)**, a persistent memory architecture for AI coding assistants. Every master file is split by a `<!-- fim-quente -->` marker: the **hot zone** above it is loaded at session start, while the **cold zone** below it is opened on demand through each file's *Reading Map*.
-* **`AGENTS.md`**: Operational guidelines, diagnostic budgets, and rules with permanent anchors (`[R-*]`).
-* **`PROJECT_CONTEXT.md`**: System capabilities, API contracts, and a canonical inventory mapping every scenario to its exact line (`L:`).
-* **`ROADMAP.md`**: Backlog priorities (P0, P1, P2) and session checkpoints.
-* **`LOGS.md`**: Immutable log of deliveries and validation history.
-* **`skills/`**: Generic agent skills (`inicia-contexto-projeto`, `atualiza-context`, `pre-commit`); project-specific rules live in `AGENTS.md` §6.
+AI coding agents work on this repository under the [Agents Context Framework](https://github.com/Kal9941/agents-context-framework): rules, system facts, backlog and history live in four files, each split into a hot part read at every session start and a cold part opened on demand.
 
-Lint the agent documentation rules anytime:
-```bash
-npm run docs:lint
-```
+| File | Holds |
+| :--- | :--- |
+| [`AGENTS.md`](.agents/AGENTS.md) | operating rules with stable anchors (`[R-*]`): evidence before any fix, a diagnostic budget, strict POM, no static waits, the README standard |
+| [`PROJECT_CONTEXT.md`](.agents/PROJECT_CONTEXT.md) | system facts, API contracts and an inventory that maps each scenario to its line |
+| [`ROADMAP.md`](.agents/ROADMAP.md) | prioritized backlog (P0–P2) and work in progress |
+| [`LOGS.md`](.agents/LOGS.md) | what was validated and delivered, and what was removed on purpose |
 
----
-
-## 📊 Test Reports
-
-After executing `npm test`, individual HTML test reports featuring ISO 8601 timestamps (e.g., `report_2026-08-01_19-30-00.html`), visual execution graphs, and embedded screenshots are stored in:
-```text
-cypress/reports/html/
-```
+Session skills in `.agents/skills/`: `inicia-contexto-projeto`, `atualiza-context`, `pre-commit`. `npm run docs:lint` checks the structure.
 
 ---
 
-## 🔮 Roadmap & Project Evolution
+## 🔮 Roadmap
 
-* [x] **v1.0 — Architecture Foundation:** Complete Web E2E & REST API coverage with Page Object Model (POM) and GitHub Actions CI/CD.
-* [x] **v2.0 — BDD & Dynamic Data:** Migration to Gherkin syntax (`.feature`) using Cucumber, Esbuild compilation, dynamic data with Faker.js, and clean reporting.
-* [x] **v3.0 — Performance & Maturity:** Integration of k6 performance scripts, SLA thresholds, legacy preservation, and enterprise documentation.
-* [x] **v4.0 — Coverage Parity & Agent Governance:** 35 BDD scenarios matching the functional coverage of the Playwright counterpart (`playwright-e2e-portfolio`), catalog-based oracles, and the `.agents/` base migrated to the Agents Context Framework.
+* [x] **v1.0 — Foundation:** Web E2E & REST API coverage with Page Object Model and GitHub Actions CI/CD.
+* [x] **v2.0 — BDD & dynamic data:** Gherkin `.feature` specs with Cucumber, esbuild compilation, Faker test data and HTML reports.
+* [x] **v3.0 — Performance & maturity:** k6 load scripts with SLA thresholds and the v1.0 suite kept as legacy.
+* [x] **v4.0 — Coverage parity & agent governance:** 35 BDD scenarios matching the functional coverage of [playwright-e2e-portfolio](https://github.com/Kal9941/playwright-e2e-portfolio), catalog-based oracles and the `.agents/` base.
+* [ ] **v5.0 — Cypress feature depth:** seven phases, each one exercising more of Cypress inside real-domain tests:
+  * **F1 Foundation:** custom commands (query, child, parent, overwrite), tags + filtering, retries, failure evidence, Node events.
+  * **F2 Session & state:** `cy.session` cached login, `localStorage` and cookies, `cy.task`, file I/O and `cy.exec`.
+  * **F3 Network:** `cy.intercept` spying, stubbing, forced errors, delays and modified responses in a dedicated `@mocked` feature.
+  * **F4 Responsive & interaction:** `cy.viewport` presets, `cy.press`, `.within`, `.each`, `.invoke`/`.its`, `.trigger`.
+  * **F5 Quality layers:** accessibility with `cypress-axe`, visual regression baselines.
+  * **F6 Cross-browser CI:** official `cypress-io/github-action` with a Chrome / Firefox / Edge matrix.
+  * **F7 Release:** Cypress feature index (feature → file → scenario) and `v5.0.0`.
 
-Release notes for each version: [GitHub Releases](https://github.com/Kal9941/qa-cypress-portfolio/releases).
+Release notes: [GitHub Releases](https://github.com/Kal9941/qa-cypress-portfolio/releases)
 
 ---
 
@@ -214,3 +188,6 @@ Release notes for each version: [GitHub Releases](https://github.com/Kal9941/qa-
 **Klismam Monteiro** — QA Automation Engineer
 * **LinkedIn:** [klismam-monteiro](https://www.linkedin.com/in/klismam-monteiro-17bb37201)
 * **GitHub:** [@Kal9941](https://github.com/Kal9941)
+* **Email:** [klismammonteiro1994@gmail.com](mailto:klismammonteiro1994@gmail.com)
+
+**License:** distributed under the MIT License — see [LICENSE](LICENSE).

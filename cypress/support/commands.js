@@ -1,25 +1,29 @@
-// ***********************************************
-// This example commands.js shows you how to
-// create various custom commands and overwrite
-// existing commands.
-//
-// For more comprehensive examples of custom
-// commands please read more here:
+// Custom commands — each one is used by a real Page Object or step (no showcase-only code).
 // https://on.cypress.io/custom-commands
-// ***********************************************
-//
-//
-// -- This is a parent command --
-// Cypress.Commands.add('login', (email, password) => { ... })
-//
-//
-// -- This is a child command --
-// Cypress.Commands.add('drag', { prevSubject: 'element'}, (subject, options) => { ... })
-//
-//
-// -- This is a dual command --
-// Cypress.Commands.add('dismiss', { prevSubject: 'optional'}, (subject, options) => { ... })
-//
-//
-// -- This will overwrite an existing command --
-// Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
+import loginPage from '../pages/1.LoginPage';
+
+// Query: retried like cy.get, so assertions chained on it keep retrying until the element matches
+Cypress.Commands.addQuery('getByTestId', function (testId, options = {}) {
+  const getFn = cy.now('get', `[data-test="${testId}"]`, options);
+  return (subject) => getFn(subject);
+});
+
+// Child command: yields the trimmed visible text of every element in the subject, in DOM order
+Cypress.Commands.add('texts', { prevSubject: 'element' }, ($elements) =>
+  Cypress._.map($elements, (el) => el.innerText.trim())
+);
+
+// Parent command: UI login delegated to the Page Object (selectors stay in cypress/pages)
+Cypress.Commands.add('login', (username, password) => {
+  loginPage.login(username, password);
+});
+
+// Overwrite: `{ sensitive: true }` types the real value but shows a mask in the Command Log.
+// Without the option the original command runs untouched.
+Cypress.Commands.overwrite('type', (originalFn, element, text, options = {}) => {
+  if (!options.sensitive) return originalFn(element, text, options);
+
+  const { sensitive, ...typeOptions } = options;
+  Cypress.log({ $el: element, name: 'type', message: '********' });
+  return originalFn(element, text, { ...typeOptions, log: false });
+});

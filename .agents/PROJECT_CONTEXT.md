@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Contexto Mestre de Arquitetura e Domínio · QA Cypress Portfolio
 
-> **Atualizado:** 2026-12-10 (última varredura factual do inventário: 2026-12-10, `L:` conferido por Grep) · Versão do projeto: `v4.0.0` (`package.json`) · Regras de trabalho: `AGENTS.md` · Status e backlog: `ROADMAP.md` · Histórico: `LOGS.md`.
+> **Atualizado:** 2026-12-10 (última varredura factual do inventário: 2026-12-11, `L:` conferido por Grep) · Versão do projeto: `v4.0.0` (`package.json`) · Regras de trabalho: `AGENTS.md` · Status e backlog: `ROADMAP.md` · Histórico: `LOGS.md`.
 > **Como ler:** quente até `<!-- fim-quente -->` (§1–§5) mais o §10.0 `[QUENTE]`; o resto é frio, aberto sob demanda pelo **Mapa** abaixo. Numeração preservada.
 
 ## Mapa de leitura sob demanda
@@ -43,7 +43,7 @@ Estado atual de exceções (desativados, `.only`/`.skip`): ver `ROADMAP.md` §1.
 
 ## 2. Stack Tecnológica
 - Cypress `^15.19.0` (Node 24 no CI) · `@badeball/cypress-cucumber-preprocessor` `^26` + `@bahmutov/cypress-esbuild-preprocessor` + `esbuild` · `@faker-js/faker` `^10` (dados dinâmicos).
-- Relatórios: `cypress-multi-reporters` → `cypress-mochawesome-reporter` (HTML) + `mocha-junit-reporter` (XML).
+- Relatórios: `cypress-multi-reporters` → `cypress-mochawesome-reporter` (HTML) + `mocha-junit-reporter` (XML). Eventos Node encadeados com `cypress-on-fix`.
 - Performance: k6 (instalado fora do npm). CI: GitHub Actions (`.github/workflows/cypress.yml`: `npm install` → `npm test`, upload de `cypress/reports/`).
 - Governança de agentes: Agents Context Framework (`.agents/`, `scripts/lint-agents.js`).
 
@@ -69,8 +69,9 @@ cypress/
 ├── reports/                      # Relatórios gerados (html/ Mochawesome, junit/ JUnit XML) — não versionar conteúdo gerado
 ├── screenshots/                  # Evidências de execução (PASS-*.png), geradas pelo hook global
 └── support/
-    ├── commands.js                # Comandos customizados (boilerplate padrão, nenhum implementado)
-    ├── e2e.js                     # Hook global afterEach — captura de evidência
+    ├── commands.js                # Comandos customizados (getByTestId, texts, login, overwrite do type)
+    ├── e2e.js                     # Hook global afterEach — PASS-* em sucesso, diagnóstico em falha
+    ├── failureDiagnostics.js      # .txt por teste falho (erro, URL, DOM) em cypress/reports/failures/
     └── step_definitions/          # Step definitions Cucumber, uma por feature
         ├── 1.login.steps.js
         ├── 2.cart.steps.js
@@ -102,7 +103,7 @@ Arquivo de referência: `.env.example` (raiz do repositório). Não existe `cypr
 
 Nenhuma credencial de produção ou dado sensível real está envolvido — trata-se de credenciais públicas de aplicações de demonstração.
 
-Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` + `cypress/e2e/*.cy.js`; `excludeSpecPattern` = `cypress/e2e/v1_legacy/**`; `video: false`; `screenshotOnRunFailure: false`; `chromeWebSecurity: false`. Steps: `.cucumberrc.json` → `cypress/support/step_definitions/**/*.{js,ts}`.
+Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` + `cypress/e2e/*.cy.js`; `excludeSpecPattern` = `cypress/e2e/v1_legacy/**`; `video: false` (ligar com `--config video=true`; vídeo de spec verde é apagado no `after:spec`); `screenshotOnRunFailure` no default `true`; `chromeWebSecurity: false`; `retries` `{ runMode: 2, openMode: 0 }`. Preprocessor: `.cypress-cucumber-preprocessorrc.json` (nome que o cosmiconfig do `@badeball` procura; o antigo `.cucumberrc.json` nunca foi lido) → steps em `cypress/support/step_definitions/**/*.{js,ts}`, `filterSpecs` + `omitFiltered` (tags via `--env tags=...`). Tags: `@regression` (todas as features), `@smoke` (1 por feature), `@api` (`4.user_api`).
 
 ---
 
@@ -172,50 +173,50 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 ### 10.1 `1.login.feature` — Authentication & Security Tests
 | # | Local | Nome | Status |
 |---|---|---|---|
-| 1 | L:9 | Should login successfully with valid credentials | Ativo |
-| 2 | L:13 | Should display an error message when logging in with invalid credentials | Ativo |
-| 3 | L:17 | Should display an error message when submitting empty credentials | Ativo |
-| 4 | L:21 | Should display an error message when submitting only the username | Ativo |
-| 5 | L:25 | Should display an error message when submitting only the password | Ativo |
-| 6 | L:29 | Should handle special characters input gracefully without breaking the UI | Ativo |
-| 7 | L:33 | Should prevent SQL Injection attempts and show authorization error | Ativo |
-| 8 | L:37 | Should prevent XSS attacks and render script tags as plain text | Ativo |
-| 9 | L:41 | Should handle excessively long input payloads gracefully | Ativo |
-| 10 | L:45 | Should reject inputs containing only white spaces | Ativo |
-| 11 | L:49 | Should reject a locked out user | Ativo |
-| 12 | L:54 | Should block direct access to the inventory without a session | Ativo |
+| 1 | L:11 | Should login successfully with valid credentials | Ativo |
+| 2 | L:15 | Should display an error message when logging in with invalid credentials | Ativo |
+| 3 | L:19 | Should display an error message when submitting empty credentials | Ativo |
+| 4 | L:23 | Should display an error message when submitting only the username | Ativo |
+| 5 | L:27 | Should display an error message when submitting only the password | Ativo |
+| 6 | L:31 | Should handle special characters input gracefully without breaking the UI | Ativo |
+| 7 | L:35 | Should prevent SQL Injection attempts and show authorization error | Ativo |
+| 8 | L:39 | Should prevent XSS attacks and render script tags as plain text | Ativo |
+| 9 | L:43 | Should handle excessively long input payloads gracefully | Ativo |
+| 10 | L:47 | Should reject inputs containing only white spaces | Ativo |
+| 11 | L:51 | Should reject a locked out user | Ativo |
+| 12 | L:56 | Should block direct access to the inventory without a session | Ativo |
 
 ### 10.2 `2.cart.feature` — Shopping Cart & Badge Management Tests
 | # | Local | Nome | Status |
 |---|---|---|---|
-| 1 | L:9 | Should add an item to the cart and display it in the cart page | Ativo |
-| 2 | L:15 | Should remove an item from inside the cart page and clear badge count | Ativo |
-| 3 | L:22 | Should increment cart badge count accurately when adding multiple items | Ativo |
-| 4 | L:27 | Should toggle button state to "Remove" after adding an item to the cart | Ativo |
-| 5 | L:31 | Should remove an item directly from the inventory page and restore the Add to Cart button | Ativo |
-| 6 | L:37 | Should keep the cart after a page reload | Ativo |
+| 1 | L:11 | Should add an item to the cart and display it in the cart page | Ativo |
+| 2 | L:17 | Should remove an item from inside the cart page and clear badge count | Ativo |
+| 3 | L:24 | Should increment cart badge count accurately when adding multiple items | Ativo |
+| 4 | L:29 | Should toggle button state to "Remove" after adding an item to the cart | Ativo |
+| 5 | L:33 | Should remove an item directly from the inventory page and restore the Add to Cart button | Ativo |
+| 6 | L:39 | Should keep the cart after a page reload | Ativo |
 
 ### 10.3 `3.checkout.feature` — Checkout Journey Tests
 > Background (v4.0): backpack + bike light no carrinho.
 
 | # | Local | Nome | Status |
 |---|---|---|---|
-| 1 | L:12 | Should complete a purchase successfully from cart to order confirmation | Ativo |
-| 2 | L:17 | Should display an error message when submitting empty personal info in checkout | Ativo |
-| 3 | L:21 | Should calculate item total, 8% tax and grand total correctly | Ativo |
-| 4 | L:26 | Should require the last name before continuing | Ativo |
-| 5 | L:31 | Should require the postal code before continuing | Ativo |
+| 1 | L:14 | Should complete a purchase successfully from cart to order confirmation | Ativo |
+| 2 | L:19 | Should display an error message when submitting empty personal info in checkout | Ativo |
+| 3 | L:23 | Should calculate item total, 8% tax and grand total correctly | Ativo |
+| 4 | L:28 | Should require the last name before continuing | Ativo |
+| 5 | L:33 | Should require the postal code before continuing | Ativo |
 
 ### 10.4 `4.user_api.feature` — REST API - Users Endpoint Tests
 | # | Local | Nome | Status |
 |---|---|---|---|
-| 1 | L:6 | Should fetch list of users successfully (GET) | Ativo |
-| 2 | L:11 | Should create a new user successfully (POST) | Ativo |
-| 3 | L:16 | Should update user information successfully (PUT) | Ativo |
-| 4 | L:21 | Should delete a user successfully (DELETE) | Ativo |
-| 5 | L:25 | Should fetch a single user by id (GET) | Ativo |
-| 6 | L:30 | Should return 404 for a user that does not exist (GET) | Ativo |
-| 7 | L:35 | Should partially update a user and keep the other fields (PATCH) | Ativo |
+| 1 | L:8 | Should fetch list of users successfully (GET) | Ativo |
+| 2 | L:13 | Should create a new user successfully (POST) | Ativo |
+| 3 | L:18 | Should update user information successfully (PUT) | Ativo |
+| 4 | L:23 | Should delete a user successfully (DELETE) | Ativo |
+| 5 | L:27 | Should fetch a single user by id (GET) | Ativo |
+| 6 | L:32 | Should return 404 for a user that does not exist (GET) | Ativo |
+| 7 | L:37 | Should partially update a user and keep the other fields (PATCH) | Ativo |
 
 ### 10.5 `v1_legacy/*.cy.js` — suíte legada (excluída do run padrão via `excludeSpecPattern`)
 | Arquivo | Local | Nome | Status |
@@ -245,8 +246,8 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 ### 10.6 `5.inventory.feature` — Inventory Catalog, Sorting & Session Tests
 | # | Local | Nome | Status |
 |---|---|---|---|
-| 1 | L:9 | Should list the full product catalog | Ativo |
-| 2 | L:12 | Should sort products by price from low to high | Ativo |
-| 3 | L:16 | Should sort products by price from high to low | Ativo |
-| 4 | L:20 | Should sort products by name from Z to A | Ativo |
-| 5 | L:24 | Should log out and return to the login page | Ativo |
+| 1 | L:10 | Should list the full product catalog | Ativo |
+| 2 | L:14 | Should sort products by price from low to high | Ativo |
+| 3 | L:18 | Should sort products by price from high to low | Ativo |
+| 4 | L:22 | Should sort products by name from Z to A | Ativo |
+| 5 | L:26 | Should log out and return to the login page | Ativo |

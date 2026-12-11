@@ -28,7 +28,7 @@ class CheckoutPage {
 
   // Resolves to the list of item names on the order overview, in screen order
   getItemNames() {
-    return this.elements.itemNames().then(($names) => Cypress._.map($names, (el) => el.innerText.trim()));
+    return this.elements.itemNames().texts();
   }
 
   // Resolves to { itemTotal, tax, total } parsed from the overview labels (e.g. "Tax: $3.20")
