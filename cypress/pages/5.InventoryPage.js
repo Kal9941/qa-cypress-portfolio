@@ -23,14 +23,12 @@ class InventoryPage {
 
   // Resolves to the list of displayed product names, in screen order
   getItemNames() {
-    return this.elements.itemNames().then(($names) => Cypress._.map($names, (el) => el.innerText.trim()));
+    return this.elements.itemNames().texts();
   }
 
   // Resolves to the list of displayed prices as numbers, in screen order
   getPrices() {
-    return this.elements.itemPrices().then(($prices) =>
-      Cypress._.map($prices, (el) => Number(el.innerText.replace('$', '')))
-    );
+    return this.elements.itemPrices().texts().then((prices) => prices.map((price) => Number(price.replace('$', ''))));
   }
 
   logout() {

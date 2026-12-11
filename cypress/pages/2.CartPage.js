@@ -17,7 +17,7 @@ class CartPage {
 
   // Resolves to the list of item names in the cart, in screen order
   getItemNames() {
-    return this.elements.itemNames().then(($names) => Cypress._.map($names, (el) => el.innerText.trim()));
+    return this.elements.itemNames().texts();
   }
 }
 

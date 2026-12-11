@@ -1,9 +1,9 @@
 class LoginPage {
   elements = {
-    usernameInput: () => cy.get('[data-test="username"]'),
-    passwordInput: () => cy.get('[data-test="password"]'),
-    loginButton: () => cy.get('[data-test="login-button"]'),
-    errorMessage: () => cy.get('[data-test="error"]')
+    usernameInput: () => cy.getByTestId('username'),
+    passwordInput: () => cy.getByTestId('password'),
+    loginButton: () => cy.getByTestId('login-button'),
+    errorMessage: () => cy.getByTestId('error')
   };
 
   visit() {
@@ -24,8 +24,8 @@ class LoginPage {
 
   login(username, password) {
     this.elements.usernameInput().clear().type(username);
-    // Avoid printing passwords in Cypress command log
-    this.elements.passwordInput().clear().type(password, { log: false });
+    // `sensitive` is handled by the overwritten `type` command: masks the password in the log
+    this.elements.passwordInput().clear().type(password, { sensitive: true });
     this.elements.loginButton().click();
   }
 }
