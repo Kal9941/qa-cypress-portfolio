@@ -69,7 +69,7 @@ cypress/
 ├── reports/                      # Relatórios gerados (html/ Mochawesome, junit/ JUnit XML) — não versionar conteúdo gerado
 ├── screenshots/                  # Evidências de execução (PASS-*.png), geradas pelo hook global
 └── support/
-    ├── commands.js                # Comandos customizados (getByTestId, texts, login, overwrite do type)
+    ├── commands.js                # Comandos customizados (getByTestId, texts, login, loginBySession, overwrite do type)
     ├── e2e.js                     # Hook global afterEach — PASS-* em sucesso, diagnóstico em falha
     ├── failureDiagnostics.js      # .txt por teste falho (erro, URL, DOM) em cypress/reports/failures/
     └── step_definitions/          # Step definitions Cucumber, uma por feature
@@ -113,7 +113,7 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 - **Page Object Model (POM):** classes em `cypress/pages/*.js`, uma por página/fluxo de UI.
 - **Legado preservado:** `cypress/e2e/v1_legacy/*.cy.js` — specs tradicionais Mocha/Cypress (v1.0, pré-BDD), mantidas para referência histórica, **excluídas do run padrão**.
 
-**Estratégia de autenticação:** login via UI, refeito a cada cenário através do step `Given the user is logged in and on the inventory page` (`cypress/support/step_definitions/2.cart.steps.js:6`). **Não há uso de `cy.session()`** — nenhuma sessão é cacheada entre testes.
+**Estratégia de autenticação:** o step `Given the user is logged in and on the inventory page` (`cypress/support/step_definitions/2.cart.steps.js`), usado pelas features 2, 3 e 5, chama `cy.loginBySession` (`cy.session` com `validate` pelo cookie `session-username` e `cacheAcrossSpecs`) e abre `/inventory.html`. A `1.login.feature` faz login via UI sem cache, para não mascarar regressão de autenticação.
 
 **Oráculos independentes (v4.0):** preços, imposto de 8%, totais e ordenações são calculados a partir de `cypress/fixtures/products.json` (em centavos), nunca lidos da tela sob teste.
 

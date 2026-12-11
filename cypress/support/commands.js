@@ -18,6 +18,27 @@ Cypress.Commands.add('login', (username, password) => {
   loginPage.login(username, password);
 });
 
+// Cached UI login for background steps: logs in once per user and restores cookies/storage for the
+// next scenarios. The login feature itself never uses it, so auth regressions are not masked.
+// The session is saved right after login (empty cart) and testIsolation clears state between
+// scenarios before restoring it, so cart contents do not leak.
+Cypress.Commands.add('loginBySession', (username, password) => {
+  cy.session(
+    [username],
+    () => {
+      loginPage.visit();
+      cy.login(username, password);
+      cy.url().should('include', '/inventory.html');
+    },
+    {
+      validate() {
+        cy.getCookie('session-username').its('value').should('eq', username);
+      },
+      cacheAcrossSpecs: true,
+    }
+  );
+});
+
 // Overwrite: `{ sensitive: true }` types the real value but shows a mask in the Command Log.
 // Without the option the original command runs untouched.
 Cypress.Commands.overwrite('type', (originalFn, element, text, options = {}) => {

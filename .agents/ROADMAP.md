@@ -17,7 +17,6 @@
 | P1-02 | Erro de API para `userId` inexistente | `PUT`/`DELETE` só cobrem o caminho positivo | §5 P1-02 |
 | P1-03 | Usuários alternativos do SauceDemo | `locked_out_user` coberto; faltam `problem_user`, `performance_glitch_user`, `error_user`, `visual_user` | §5 P1-03 |
 | P1-04 | Migrar `cy.get` diretos de `2.cart.steps.js` | POM estrito: mover para Page Object | §5 P1-04 |
-| P2-01 | Avaliar `cy.session()` | cache de login sem mascarar regressão de autenticação | §5 P2-01 |
 | P2-03 | k6 com `POST`/`PUT`/`DELETE` | carga hoje cobre só `GET /users` | §5 P2-03 |
 | P2-04 | Testes de contrato (schema) da API | trocar asserções pontuais por schema (`ajv`/`zod`) | §5 P2-04 |
 | P2-09 | Cypress quebra no Chrome: `* is not a valid URL` | `npm test -- --browser chrome` morre na spec `2.cart`; bloqueia P2-08.12 | §5 P2-09 |
@@ -25,7 +24,7 @@
 | P2-08.01 | ✅ F1 · Comandos customizados | `getByTestId` (query), `texts` (child), `login` (parent), overwrite do `type` | plano Task 1 |
 | P2-08.02 | ✅ F1 · Tags, filtro e retries | `@smoke`/`@regression`/`@api`; `npm test` exclui `@visual`; `retries` 2/0 | plano Task 2 |
 | P2-08.03 | ✅ F1 · Evidência e eventos Node | `PASS-*` à prova de hang, screenshot + `.txt` em falha, vídeo por flag, `cypress-on-fix`; fechou P2-02/06/07/10 | plano Task 3 |
-| P2-08.04 | F2 · `cy.session` no background | login cacheado em 2/3/5 sem vazar carrinho; fecha P2-01 | plano Task 4 |
+| P2-08.04 | ✅ F2 · `cy.session` no background | login cacheado em 2/3/5 sem vazar carrinho (36 s → 23 s); fechou P2-01 | plano Task 4 |
 | P2-08.05 | F2 · `6.storage.feature` | `localStorage['cart-contents']` e cookie `session-username` | plano Task 5 |
 | P2-08.06 | F2 · `7.node_files.feature` | `cy.task`, `readFile`/`writeFile`, `cy.exec`, fixture com alias | plano Task 6 |
 | P2-08.07 | F3 · `8.network.feature` `@mocked` | `cy.intercept`: spy, stub, 404/500, delay, modificar resposta; reescreve `[R-MOCK]` | plano Task 7 |
@@ -71,9 +70,6 @@
 - Migrar os `cy.get(...)` diretos remanescentes em `cypress/support/step_definitions/2.cart.steps.js` (linhas 14, 18, 30, 39, 49, 53, 59 — conferido por Grep em 2026-12-10) para métodos dedicados em uma futura `InventoryPage`/extensão de `CartPage`, em conformidade com a regra de POM estrito (`AGENTS.md` §3.1 `[R-POM]`).
 
 ### 🟢 P2 — Infraestrutura, relatórios e testes de carga/contrato
-
-#### P2-01 · Avaliar `cy.session()`
-- Avaliar introdução de `cy.session()` para cache de login entre cenários, reduzindo tempo total de execução — requer validação cuidadosa para não mascarar regressões no fluxo de autenticação (ver `AGENTS.md` §4.1).
 
 #### P2-03 · k6 com `POST`/`PUT`/`DELETE`
 - Expandir `performance/user_api_load.js` para cobrir os verbos `POST`/`PUT`/`DELETE` além do `GET` atual, alinhando o teste de carga à cobertura funcional já existente em `4.user_api.feature`.

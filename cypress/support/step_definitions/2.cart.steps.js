@@ -5,8 +5,8 @@ import inventoryPage from '../../pages/5.InventoryPage';
 
 // Background
 Given('the user is logged in and on the inventory page', () => {
-  loginPage.visit();
-  cy.login(Cypress.env('CURRENT_USER'), Cypress.env('DEFAULT_PASSWORD'));
+  cy.loginBySession(Cypress.env('CURRENT_USER'), Cypress.env('DEFAULT_PASSWORD'));
+  loginPage.visitProtected('/inventory.html');
   cy.url().should('include', '/inventory.html');
 });
 

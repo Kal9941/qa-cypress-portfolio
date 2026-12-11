@@ -18,7 +18,7 @@ Este documento rege o comportamento de qualquer agente de IA que edite, depure o
 | §3.5 `[R-SEL]` | hierarquia de seletores `data-test`, proibição de espera estática | antes de escolher seletor; "não encontrado"/"não visível"/"detached" |
 | §3.6 `[R-AFP]` | asserção que passa sem provar nada (`if` sem `else`, RBAC unidirecional, `should('exist')` isolado) | ao revisar ou escrever asserção |
 | §3.7 `[R-BDD]` | registro global de steps, reuso entre arquivos, suíte legada `v1_legacy`, `commands.js` | antes de criar/editar step definition ou `.feature`; erro de step ambíguo/indefinido |
-| §4.1 SauceDemo `[R-UI]` | login refeito por cenário, ausência de `cy.session()` | a tarefa toca login, carrinho ou checkout |
+| §4.1 SauceDemo `[R-UI]` | login cacheado por `cy.session` nas features 2/3/5, login sem cache na 1 | a tarefa toca login, carrinho ou checkout |
 | §4.2 JSONPlaceholder `[R-UI]` | API fake sem persistência; o que POST/PUT/DELETE provam | a tarefa toca `4.user_api` ou o script k6 |
 | §5 `[R-ERR]` | evidência automática (hook `afterEach`), reporters Mochawesome/JUnit | ao ler um relatório de falha; ao mexer em `cypress.config.js`, `e2e.js` ou reporters |
 | §7 `[R-README]` | padrão do README público: título, badges, ordem das seções, autor, licença | antes de editar o `README.md`; mudou contagem, versão de ferramenta ou CI |
@@ -196,7 +196,7 @@ Obrigatório: (1) categoria; (2) evidência; (3) causa raiz provável (1 a 3 hip
 
 ## 4. Heurísticas do sistema `[R-UI]`
 ### 4.1 SauceDemo (UI)
-- **Sem `cy.session()`:** cada Background/step de login (`Given the user is logged in...`) refaz login via UI do zero a cada cenário. Não há cache de sessão. Isso é custo de performance conhecido, não um bug — não "otimizar" sem alinhar com o operador, pois pode mascarar regressões no fluxo de login.
+- **`cy.session` só no Background (2026-12-11, P2-08.04):** `cy.loginBySession` (`commands.js`) cacheia o login das features 2/3/5 (`validate` = cookie `session-username` igual ao usuário; `cacheAcrossSpecs`); 16 cenários 36 s → 23 s. `1.login.feature` nunca usa o cache (não mascara regressão de autenticação). O carrinho não vaza: a sessão é gravada com carrinho vazio e o `testIsolation` limpa o storage antes de restaurá-la.
 
 - **Rota interna responde 404 (2026-12-10, v4.0):** `cy.visit('/inventory.html')` sem sessão falha com `404: Not Found` porque o SauceDemo é SPA; a app renderiza e aplica o guard. Usar `loginPage.visitProtected(path)` (`failOnStatusCode: false`); nunca limpar cookies para "provar" logout — só `visitWithoutSession` limpa, e só no teste de acesso direto.
 - **Menu lateral (react-burger-menu):** a lib aplica `hidden` no menu fechado alguns ms após o load; clicar antes pode deixar o menu oculto (medido no Playwright/WebKit). `InventoryPage.logout()` espera `.bm-menu-wrap` com `hidden` antes do clique — asserção de estado, não espera fixa.
