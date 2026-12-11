@@ -25,11 +25,14 @@ Feature: Network Interception Tests
     Then every product image should be 40 pixels wide
 
   Scenario: Should render product names before slow images arrive
+    # SPA navigation, not cy.visit: cy.visit waits for the page load event, which Firefox fires only
+    # after images inserted during load arrive, hiding the window this scenario measures (ROADMAP P2-12)
     Given the user has an active session as "standard_user"
+    And the user is on the cart page
     And product image responses are delayed by 3000 ms
-    When the user opens the inventory page
+    When the user continues shopping
     Then the inventory should list every product of the catalog
-    And no product image should be loaded yet
+    And no product image response should have arrived yet
     And every product image should be fetched and rendered
 
   Scenario: Should send the error report without reaching the real tracker

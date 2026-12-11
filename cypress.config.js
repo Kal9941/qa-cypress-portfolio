@@ -63,6 +63,16 @@ module.exports = defineConfig({
       );
 
       // Node-side events: run banner, per-spec video cleanup and a terminal logger for specs
+      // Firefox has no CDP to clear the HTTP cache per scenario (see 8.network.steps.js): product
+      // images (`max-age=600`) would come from cache and never reach cy.intercept (ROADMAP P2-12)
+      on('before:browser:launch', (browser, launchOptions) => {
+        if (browser.family === 'firefox') {
+          launchOptions.preferences['browser.cache.disk.enable'] = false;
+          launchOptions.preferences['browser.cache.memory.enable'] = false;
+        }
+        return launchOptions;
+      });
+
       on('before:run', (details) => {
         console.log(`[run] ${details.specs.length} spec(s) on ${details.browser.displayName} ${details.browser.majorVersion}`);
       });

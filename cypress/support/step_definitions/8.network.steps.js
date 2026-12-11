@@ -1,5 +1,6 @@
 import { Before, After, Given, When, Then } from '@badeball/cypress-cucumber-preprocessor';
 import loginPage from '../../pages/1.LoginPage';
+import cartPage from '../../pages/2.CartPage';
 import inventoryPage from '../../pages/5.InventoryPage';
 
 // Note: catalog, add-to-cart and cart badge steps are reused from 2.cart and 5.inventory step files.
@@ -45,8 +46,11 @@ Given('product image requests answer with the stub image', () => {
 
 Given('product image responses are delayed by {int} ms', (delay) => {
   // The real image still comes from the server; only its delivery to the page is held back
+  Cypress.env('deliveredImages', 0);
   cy.intercept('GET', PRODUCT_IMAGES, (req) => {
     req.on('response', (res) => res.setDelay(delay));
+    // Counts responses actually handed to the browser (after the delay)
+    req.on('after:response', () => Cypress.env('deliveredImages', Cypress.env('deliveredImages') + 1));
   }).as('productImage');
 });
 
@@ -78,6 +82,14 @@ Given('the real users API response is cut down to its first user', () => {
 
 When('the user opens the inventory page', () => {
   loginPage.visitProtected('/inventory.html');
+});
+
+Given('the user is on the cart page', () => {
+  loginPage.visitProtected('/cart.html');
+});
+
+When('the user continues shopping', () => {
+  cartPage.continueShopping();
 });
 
 When('the page requests the users API', () => {
@@ -119,10 +131,11 @@ Then('every product image should be {int} pixels wide', (width) => {
   });
 });
 
-Then('no product image should be loaded yet', () => {
-  inventoryPage.getImageStates().then((states) => {
-    expect(states).to.have.length(PRODUCT_IMAGE_COUNT);
-    states.forEach((state) => expect(state.width, 'image still pending').to.eq(0));
+// Network-level proof, not paint-level: Firefox can paint an image from its decoded-image cache
+// before the (delayed) response arrives, so `naturalWidth` cannot tell "pending" apart (ROADMAP P2-12)
+Then('no product image response should have arrived yet', () => {
+  cy.wrap(null).then(() => {
+    expect(Cypress.env('deliveredImages'), 'image responses delivered to the page').to.eq(0);
   });
 });
 
