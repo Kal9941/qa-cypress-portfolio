@@ -43,7 +43,7 @@ Estado atual de exceções (desativados, `.only`/`.skip`): ver `ROADMAP.md` §1.
 
 ## 2. Stack Tecnológica
 - Cypress `^15.19.0` (Node 24 no CI) · `@badeball/cypress-cucumber-preprocessor` `^26` + `@bahmutov/cypress-esbuild-preprocessor` + `esbuild` · `@faker-js/faker` `^10` (dados dinâmicos).
-- Relatórios: `cypress-multi-reporters` → `cypress-mochawesome-reporter` (HTML) + `mocha-junit-reporter` (XML).
+- Relatórios: `cypress-multi-reporters` → `cypress-mochawesome-reporter` (HTML) + `mocha-junit-reporter` (XML). Eventos Node encadeados com `cypress-on-fix`.
 - Performance: k6 (instalado fora do npm). CI: GitHub Actions (`.github/workflows/cypress.yml`: `npm install` → `npm test`, upload de `cypress/reports/`).
 - Governança de agentes: Agents Context Framework (`.agents/`, `scripts/lint-agents.js`).
 
@@ -69,8 +69,9 @@ cypress/
 ├── reports/                      # Relatórios gerados (html/ Mochawesome, junit/ JUnit XML) — não versionar conteúdo gerado
 ├── screenshots/                  # Evidências de execução (PASS-*.png), geradas pelo hook global
 └── support/
-    ├── commands.js                # Comandos customizados (boilerplate padrão, nenhum implementado)
-    ├── e2e.js                     # Hook global afterEach — captura de evidência
+    ├── commands.js                # Comandos customizados (getByTestId, texts, login, overwrite do type)
+    ├── e2e.js                     # Hook global afterEach — PASS-* em sucesso, diagnóstico em falha
+    ├── failureDiagnostics.js      # .txt por teste falho (erro, URL, DOM) em cypress/reports/failures/
     └── step_definitions/          # Step definitions Cucumber, uma por feature
         ├── 1.login.steps.js
         ├── 2.cart.steps.js
@@ -102,7 +103,7 @@ Arquivo de referência: `.env.example` (raiz do repositório). Não existe `cypr
 
 Nenhuma credencial de produção ou dado sensível real está envolvido — trata-se de credenciais públicas de aplicações de demonstração.
 
-Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` + `cypress/e2e/*.cy.js`; `excludeSpecPattern` = `cypress/e2e/v1_legacy/**`; `video: false`; `screenshotOnRunFailure: false`; `chromeWebSecurity: false`; `retries` `{ runMode: 2, openMode: 0 }`. Preprocessor: `.cypress-cucumber-preprocessorrc.json` (nome que o cosmiconfig do `@badeball` procura; o antigo `.cucumberrc.json` nunca foi lido) → steps em `cypress/support/step_definitions/**/*.{js,ts}`, `filterSpecs` + `omitFiltered` (tags via `--env tags=...`). Tags: `@regression` (todas as features), `@smoke` (1 por feature), `@api` (`4.user_api`).
+Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` + `cypress/e2e/*.cy.js`; `excludeSpecPattern` = `cypress/e2e/v1_legacy/**`; `video: false` (ligar com `--config video=true`; vídeo de spec verde é apagado no `after:spec`); `screenshotOnRunFailure` no default `true`; `chromeWebSecurity: false`; `retries` `{ runMode: 2, openMode: 0 }`. Preprocessor: `.cypress-cucumber-preprocessorrc.json` (nome que o cosmiconfig do `@badeball` procura; o antigo `.cucumberrc.json` nunca foi lido) → steps em `cypress/support/step_definitions/**/*.{js,ts}`, `filterSpecs` + `omitFiltered` (tags via `--env tags=...`). Tags: `@regression` (todas as features), `@smoke` (1 por feature), `@api` (`4.user_api`).
 
 ---
 

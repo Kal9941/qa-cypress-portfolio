@@ -171,8 +171,8 @@ Obrigatório: (1) categoria; (2) evidência; (3) causa raiz provável (1 a 3 hip
 | Sintoma | Causa provável |
 |---|---|
 | `` `cy.visit()` failed trying to load ... 404: Not Found `` | rota interna do SauceDemo carregada direto: a SPA responde 404 e renderiza mesmo assim → `failOnStatusCode: false` (§4.1) |
-| `` `cy.screenshot()` timed out waiting `30000ms` `` + resto da feature skipped | hook de evidência do `afterEach` (`e2e.js`), não o cenário; é hang do Electron (60000 ms também estoura, 2026-12-11) → `ROADMAP.md` P2-07 |
-| `reading 'id'` no cenário + `Expected there to be a timestamp for current step` no `afterEach` | preprocessor Cucumber perdeu o estado após falha de hook com `retries` no cenário anterior → olhar o cenário de antes, não este → `ROADMAP.md` P2-10 |
+| `` `cy.screenshot()` timed out `` no `afterEach` | hang do Electron/Windows (issue 5016 do Cypress), pior com vídeo; desde 2026-12-11 o hook engole o erro e loga `evidence: PASS screenshot skipped` → o teste segue verde (§5) |
+| `reading 'id'` no cenário + `Expected there to be a timestamp for current step` no `afterEach` | preprocessor Cucumber perdeu o estado após falha de hook com `retries` no cenário anterior → olhar o hook do cenário de antes, não este (§5) |
 | `Error: * is not a valid URL` e o runner morre (sem cenário falho) | erro do Cypress no Chrome ao abrir spec → `ROADMAP.md` P2-09 |
 
 ### 3.3 Mocks e intercepts `[R-MOCK]`
@@ -206,9 +206,10 @@ Obrigatório: (1) categoria; (2) evidência; (3) causa raiz provável (1 a 3 hip
 - API fake sem persistência: ver §3.3 `[R-MOCK]` e `PROJECT_CONTEXT.md` §8.
 
 ## 5. Relatórios, runner e diagnóstico `[R-ERR]`
-- **Evidência automática apenas para UI, apenas em sucesso:** o hook global `afterEach` em `cypress/support/e2e.js` captura screenshot somente de testes que passaram e cujo `suiteName` não contenha `"API REST"`. Isso significa que falhas não geram screenshot automático próprio deste hook (Cypress ainda gera o screenshot padrão de falha via `screenshotOnRunFailure`, mas essa opção está desligada em `cypress.config.js` — falhas atualmente não geram evidência visual automática). Registrado como risco de observabilidade no `ROADMAP.md` (P2-02).
-- **Filtro `"API REST"` não pega a suíte BDD (2026-12-10, leitura de código):** a Feature ativa se chama `REST API - Users Endpoint Tests` (`4.user_api.feature:2`); só o legado usa `API REST - ...`. Logo os 4 cenários de API do BDD geram screenshot `PASS-*` vazio. Regra: ao renomear suíte/Feature, conferir o filtro do `afterEach`. Backlog: `ROADMAP.md` P2-06.
-- **Um handler por evento Node (2026-12-11, P2-08.03, código ainda não commitado):** o Cypress guarda só o último `on('before:run'|'after:spec'|'after:run')`; cucumber e mochawesome já ouvem esses eventos → regra: `setupNodeEvents` envolve o `on` com `cypress-on-fix` antes de registrar qualquer handler; conferir que o relatório HTML ainda é gerado.
+- **Evidência (2026-12-11, P2-08.03):** sucesso → `afterEach` (`e2e.js`) grava `PASS-*` só em run headless e fora de spec de API (caminho exato `4.user_api.(feature|cy.js)`); falha → screenshot nativo (`screenshotOnRunFailure` default) + `cypress/reports/failures/<teste>.txt` (`failureDiagnostics.js`: erro, URL, DOM).
+- **Hook de evidência nunca derruba teste (2026-12-11, P2-07/P2-10):** falha no `afterEach` + `retries` corrompe o preprocessor → regra: o `PASS-*` roda sob `cy.once('fail')` que engole só erro de `cy.screenshot()`; qualquer outro erro do hook continua falhando.
+- **Vídeo desligado por padrão (2026-12-11, P2-07):** gravar no Electron/Windows multiplica o hang do `cy.screenshot()` (2/3 rodadas vermelhas com vídeo, 3/3 verdes sem) → ligar só por `--config video=true`; o `after:spec` apaga o vídeo de spec sem falha.
+- **Um handler por evento Node (2026-12-11, P2-08.03):** o Cypress guarda só o último `on('before:run'|'after:spec'|'after:run')`; cucumber e mochawesome já ouvem esses eventos → regra: `setupNodeEvents` envolve o `on` com `cypress-on-fix` antes de registrar qualquer handler; conferir que o relatório HTML ainda é gerado.
 - Reporters: `cypress-multi-reporters` → Mochawesome (`cypress/reports/html/`, `report_[datetime]`) + JUnit (`cypress/reports/junit/results-[hash].xml`). `npm test` apaga os relatórios anteriores no `pretest`.
 
 ---

@@ -1,3 +1,4 @@
+const fs = require("fs");
 const { defineConfig } = require("cypress");
 const createBundler = require("@bahmutov/cypress-esbuild-preprocessor");
 const { addCucumberPreprocessorPlugin } = require("@badeball/cypress-cucumber-preprocessor");
@@ -29,8 +30,10 @@ module.exports = defineConfig({
   chromeWebSecurity: false,
   // Retries only in headless runs: absorbs public-AUT network blips without hiding failures while debugging
   retries: { runMode: 2, openMode: 0 },
+  // Off by default: recording in Electron (Windows) makes cy.screenshot() hang (ROADMAP P2-07).
+  // Turn on per run with `--config video=true`; `after:spec` then keeps only videos of failed specs
   video: false,
-  screenshotOnRunFailure: false, // Handled by our custom global hook
+  // screenshotOnRunFailure keeps the Cypress default (true): native evidence on failure
   screenshotsFolder: 'cypress/screenshots',
   e2e: {
     baseUrl: process.env.BASE_URL || 'https://www.saucedemo.com',
@@ -42,7 +45,11 @@ module.exports = defineConfig({
       CURRENT_USER: process.env.CURRENT_USER || 'standard_user',
       DEFAULT_PASSWORD: process.env.DEFAULT_PASSWORD || 'secret_sauce'
     },
-    async setupNodeEvents(on, config) {
+    async setupNodeEvents(cypressOn, config) {
+      // Cypress keeps only the last handler per event; cucumber, mochawesome and this file all
+      // listen to before:run/after:spec/after:run, so chain them instead of overriding
+      const on = require('cypress-on-fix')(cypressOn);
+
       // 1. Initialize Cucumber plugin FIRST to prevent event conflicts
       await addCucumberPreprocessorPlugin(on, config);
 
@@ -53,6 +60,29 @@ module.exports = defineConfig({
           plugins: [createEsbuildPlugin(config)],
         })
       );
+
+      // Node-side events: run banner, per-spec video cleanup and a terminal logger for specs
+      on('before:run', (details) => {
+        console.log(`[run] ${details.specs.length} spec(s) on ${details.browser.displayName} ${details.browser.majorVersion}`);
+      });
+
+      on('after:spec', (spec, results) => {
+        const hadFailure = results && results.tests.some((test) => test.attempts.some((attempt) => attempt.state === 'failed'));
+        if (results && results.video && !hadFailure) fs.rmSync(results.video, { force: true });
+      });
+
+      on('after:run', (results) => {
+        if (results && results.totalTests !== undefined) {
+          console.log(`[run] ${results.totalPassed}/${results.totalTests} passed, ${results.totalFailed} failed`);
+        }
+      });
+
+      on('task', {
+        log(message) {
+          console.log(message);
+          return null;
+        },
+      });
 
       // 3. Initialize Mochawesome reporter LAST
       // This ensures it successfully catches the 'after:run' event and builds the HTML report

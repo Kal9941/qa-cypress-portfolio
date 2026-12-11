@@ -1,6 +1,6 @@
 # ROADMAP.md — Status, Backlog Priorizado e Coordenação · QA Cypress Portfolio
 
-> **Atualizado:** 2026-12-10 · **Como ler:** quente até `<!-- fim-quente -->` — §1 números, §2 tabela do backlog (título + 1 linha), §3 ponteiro, §4 multi-sessão. Frio: §5 corpo de cada item (abrir por `Grep "#### P1-01"`). Histórico de validações e entregas: `LOGS.md`.
+> **Atualizado:** 2026-12-11 · **Como ler:** quente até `<!-- fim-quente -->` — §1 números, §2 tabela do backlog (título + 1 linha), §3 ponteiro, §4 multi-sessão. Frio: §5 corpo de cada item (abrir por `Grep "#### P1-01"`). Histórico de validações e entregas: `LOGS.md`.
 
 ## 1. Status
 - **56 blocos de teste** — 35 Scenarios BDD ativos em `npm test` (`1.login` 12 · `2.cart` 6 · `3.checkout` 5 · `4.user_api` 7 · `5.inventory` 5) + 21 `it()` legados em `v1_legacy/`, preservados e excluídos do run padrão. Mesma fonte de `PROJECT_CONTEXT.md` §1.
@@ -18,17 +18,13 @@
 | P1-03 | Usuários alternativos do SauceDemo | `locked_out_user` coberto; faltam `problem_user`, `performance_glitch_user`, `error_user`, `visual_user` | §5 P1-03 |
 | P1-04 | Migrar `cy.get` diretos de `2.cart.steps.js` | POM estrito: mover para Page Object | §5 P1-04 |
 | P2-01 | Avaliar `cy.session()` | cache de login sem mascarar regressão de autenticação | §5 P2-01 |
-| P2-02 | Evidência visual em falhas | `screenshotOnRunFailure: false` e hook só captura sucesso | §5 P2-02 |
 | P2-03 | k6 com `POST`/`PUT`/`DELETE` | carga hoje cobre só `GET /users` | §5 P2-03 |
 | P2-04 | Testes de contrato (schema) da API | trocar asserções pontuais por schema (`ajv`/`zod`) | §5 P2-04 |
-| P2-06 | Filtro `"API REST"` do hook de evidência | não casa com a Feature BDD `REST API - ...` | §5 P2-06 |
-| P2-07 | Travamento do `cy.screenshot()` no `afterEach` | é hang, não lentidão: `timeout: 60000` não resolveu; bloqueia P2-08.03 | §5 P2-07 |
 | P2-09 | Cypress quebra no Chrome: `* is not a valid URL` | `npm test -- --browser chrome` morre na spec `2.cart`; bloqueia P2-08.12 | §5 P2-09 |
-| P2-10 | Falha em hook + `retries` corrompe o preprocessor | cenário seguinte quebra com `reading 'id'` / `Expected there to be a timestamp` | §5 P2-10 |
 | P2-08 | Release v5.0.0 — vitrine de recursos do Cypress | 7 fases/PRs; fecha P2-01, P2-02, P2-06 e P2-07 | §5 P2-08 |
-| P2-08.01 | F1 · Comandos customizados | `getByTestId` (query), `texts` (child), `login` (parent), overwrite do `type` | plano Task 1 |
-| P2-08.02 | F1 · Tags, filtro e retries | `@smoke`/`@regression`/`@api`; `npm test` exclui `@visual`; `retries` 2/0 | plano Task 2 |
-| P2-08.03 | F1 · Evidência e eventos Node | **BLOQUEADA por P2-07/P2-10** (2026-12-11); código pronto, não commitado (§4) | plano Task 3 |
+| P2-08.01 | ✅ F1 · Comandos customizados | `getByTestId` (query), `texts` (child), `login` (parent), overwrite do `type` | plano Task 1 |
+| P2-08.02 | ✅ F1 · Tags, filtro e retries | `@smoke`/`@regression`/`@api`; `npm test` exclui `@visual`; `retries` 2/0 | plano Task 2 |
+| P2-08.03 | ✅ F1 · Evidência e eventos Node | `PASS-*` à prova de hang, screenshot + `.txt` em falha, vídeo por flag, `cypress-on-fix`; fechou P2-02/06/07/10 | plano Task 3 |
 | P2-08.04 | F2 · `cy.session` no background | login cacheado em 2/3/5 sem vazar carrinho; fecha P2-01 | plano Task 4 |
 | P2-08.05 | F2 · `6.storage.feature` | `localStorage['cart-contents']` e cookie `session-username` | plano Task 5 |
 | P2-08.06 | F2 · `7.node_files.feature` | `cy.task`, `readFile`/`writeFile`, `cy.exec`, fixture com alias | plano Task 6 |
@@ -52,7 +48,6 @@
 
 | Sessão | Quando (ISO) | Arquivos | Resumo |
 |---|---|---|---|
-| feat/v5-fundacao | 2026-12-11T03:10-03:00 | **Task 3 — NÃO COMMITAR ainda:** `cypress.config.js`, `cypress/support/e2e.js`, `cypress/support/failureDiagnostics.js` (novo), `package.json` + `package-lock.json` (`cypress-on-fix`) | parado em `[R-DIAG]` por P2-07/P2-10; ao destravar, reescrever `AGENTS.md` §5 `[R-ERR]` e fechar P2-02/06/07 no mesmo commit. Tasks 1–2 e docs já commitados na branch. Commit sugerido: `feat(support): evidência em falha, diagnóstico e eventos node` |
 
 ---
 
@@ -80,29 +75,14 @@
 #### P2-01 · Avaliar `cy.session()`
 - Avaliar introdução de `cy.session()` para cache de login entre cenários, reduzindo tempo total de execução — requer validação cuidadosa para não mascarar regressões no fluxo de autenticação (ver `AGENTS.md` §4.1).
 
-#### P2-02 · Evidência visual em falhas
-- Reativar ou reavaliar `screenshotOnRunFailure` (hoje `false` em `cypress.config.js:31`) para garantir evidência visual automática em falhas, não apenas em sucessos — lacuna de observabilidade registrada em `AGENTS.md` §5 `[R-ERR]`.
-
 #### P2-03 · k6 com `POST`/`PUT`/`DELETE`
 - Expandir `performance/user_api_load.js` para cobrir os verbos `POST`/`PUT`/`DELETE` além do `GET` atual, alinhando o teste de carga à cobertura funcional já existente em `4.user_api.feature`.
 
 #### P2-04 · Testes de contrato (schema) da API
 - Avaliar testes de contrato (schema validation, ex. via `ajv` ou `zod`) para as respostas da API JSONPlaceholder, hoje validadas apenas por asserções pontuais de propriedade (`expect(response.body).to.have.property(...)`).
 
-#### P2-06 · Filtro `"API REST"` do hook de evidência
-- `cypress/support/e2e.js` pula o screenshot quando `suiteName.includes('API REST')`, mas a Feature ativa é `REST API - Users Endpoint Tests` (`4.user_api.feature:2`): os 4 cenários de API do BDD geram `PASS-*.png` sem conteúdo útil. Só o legado (`API REST - Users Endpoint Tests`) casa com o filtro. Corrigir o filtro (ex.: casar os dois nomes, ou usar tag `@api`) e validar com `--spec` das duas suítes. Achado por leitura de código em 2026-12-10; não executado.
-
-#### P2-07 · Timeout do `cy.screenshot()` no `afterEach`
-- Rodada completa de 2026-12-10: `3.checkout.feature` deu 1 falha + 4 skipped com `` `cy.screenshot()` timed out waiting `30000ms` to complete. `` (JUnit). Falha no hook global `afterEach` de `cypress/support/e2e.js`, não no cenário: o Mocha pula o resto da feature. Não reproduziu em 1 rodada isolada da feature nem em 1 rodada completa (35/35). Opções: aumentar `responseTimeout`/timeout do screenshot, ou isolar a captura para que a falha dela não aborte a suíte. Validar com várias rodadas completas.
-
-- **Diagnóstico 2026-12-11 (Task 3 do plano v5):** com `timeout: 60000` + `video: true`, `npm test` no Electron deu 1 verde e 2 vermelhas: o screenshot `PASS-*` do `afterEach` de `Should sort products by name from Z to A` (`5.inventory`) travou até o timeout (spec de ~9 s → 1min12). Conclusão: **hang, não lentidão** — aumentar timeout não resolve. Antes (vídeo desligado) era raro; com vídeo, 2/3 → hipótese: gravação de vídeo multiplica o hang do Electron. Também reproduziu no RED do smoke da Task 2 (5ª spec, 30000 ms). Isolado (`--spec 5.inventory`, 2 rodadas) não reproduz: efeito cumulativo de rodada longa.
-- **Próximo passo proposto (aguarda operador):** (1) `video: false` + 3 rodadas Electron — se verde, vídeo só no CI; (2) se não, captura `PASS-*` fora do caminho que falha o teste (ex.: `Cypress.automation('remote:debugger:protocol', Page.captureScreenshot)` com `catch`); (3) último recurso: screenshot só em falha (reverte decisão do operador).
-
 #### P2-09 · Cypress quebra no Chrome: `* is not a valid URL`
 - 2026-12-11: `npm test -- --browser chrome` (Cypress 15.19, Chrome local) aborta o processo inteiro ao abrir `2.cart.feature` (2 de 5) com `Error: * is not a valid URL` no lado Node do Cypress (stack `<embedded>`), 3/3 rodadas; nenhum cenário falha, o runner morre. Não investigado: suspeitas a medir — `chromeWebSecurity: false`, versão do Chrome × Cypress 15.19, `cypress-on-fix`/eventos novos da Task 3 (rodar no Chrome com a árvore de `main` para separar). Bloqueia a matriz de navegadores (P2-08.12).
-
-#### P2-10 · Falha em hook + `retries` corrompe o preprocessor
-- 2026-12-11: quando o `afterEach` falha (P2-07) com `retries.runMode: 2`, o Cypress refaz o teste (passa na tentativa 2), mas o `@badeball/cypress-cucumber-preprocessor` 26 perde o estado: o cenário seguinte (`Should log out and return to the login page`) quebra com `TypeError: Cannot read properties of undefined (reading 'id')` e o `afterEach` dele com `Expected there to be a timestamp for current step`. Efeito secundário do P2-07, mas transforma 1 falha de evidência em falha de cenário real. Avaliar: hook de evidência que nunca falha (resolve na raiz) ou `retries` desligado para falha de hook. Validar com cenário que falha de propósito no hook.
 
 #### P2-08 · Release v5.0.0 — vitrine de recursos do Cypress
 - Objetivo (operador, 2026-12-11): mostrar a recrutadores o repertório máximo do Cypress. Abordagem C: infra transversal na suíte atual + features `6`–`12` só para recursos que pedem cenário próprio + índice "Recurso → arquivo + cenário" no README. Fim da paridade 1:1 com o `playwright-e2e-portfolio`.
