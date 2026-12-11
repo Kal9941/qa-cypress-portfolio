@@ -21,6 +21,7 @@ Este documento rege o comportamento de qualquer agente de IA que edite, depure o
 | §4.1 SauceDemo `[R-UI]` | login refeito por cenário, ausência de `cy.session()` | a tarefa toca login, carrinho ou checkout |
 | §4.2 JSONPlaceholder `[R-UI]` | API fake sem persistência; o que POST/PUT/DELETE provam | a tarefa toca `4.user_api` ou o script k6 |
 | §5 `[R-ERR]` | evidência automática (hook `afterEach`), reporters Mochawesome/JUnit | ao ler um relatório de falha; ao mexer em `cypress.config.js`, `e2e.js` ou reporters |
+| §7 `[R-README]` | padrão do README público: título, badges, ordem das seções, autor, licença | antes de editar o `README.md`; mudou contagem, versão de ferramenta ou CI |
 | `PROJECT_CONTEXT.md` §6+ | contratos da API, performance, inventário por cenário | ver o Mapa daquele arquivo |
 | `ROADMAP.md` §5 | corpo integral de cada item do backlog | ao pegar um item da tabela §2 (`Grep "#### <ID>"`) |
 | `LOGS.md` (Grep por issue/PR/arquivo/data) | o que já foi validado, como, e o que foi removido de propósito | (1) operador cita issue/PR → conferir antes de agir; (2) `[F-CRIAR]` passo 1; (3) item "validado" quebrando → quando/como foi validado; (4) pergunta sobre o que foi feito; (5) `atualiza-context` antes de escrever |
@@ -94,7 +95,7 @@ Se a mesma causa raiz de uma falha persistir após **2 tentativas consecutivas**
 - Sessão única: sem registro de rótulo nem `.claude/locks.json`. A tabela `ROADMAP.md` §4 continua valendo para deixar trabalho não commitado documentado quando a sessão fecha sem commit.
 
 ### 1.6 Sincronização de documentação `[R-SYNC]`
-- Criou/alterou/removeu cenário (`Scenario`) ou `it()` → no mesmo turno: `PROJECT_CONTEXT.md` §1 (contagens), §10.0 (índice) e §10.x (inventário, `L:` por Grep); `ROADMAP.md` §1; README (`## 🚀 Features & Scope` e `## 📁 Project Structure`) quando a mudança aparecer lá.
+- Criou/alterou/removeu cenário (`Scenario`) ou `it()` → no mesmo turno: `PROJECT_CONTEXT.md` §1 (contagens), §10.0 (índice) e §10.x (inventário, `L:` por Grep); `ROADMAP.md` §1; README conforme `[R-README]` (§7): linha de resumo, Executive Summary e `## 🧪 Test Distribution`; `### 📁 Project Structure` quando a mudança aparecer lá.
 - Item de backlog entregue → sai de `ROADMAP.md` §2/§5 e vira ≤ 3 linhas em `LOGS.md` §2.
 - Mudança em skill, hook ou ferramenta de agente → README (`## 🤖 AI Agent Governance`) no mesmo turno.
 
@@ -139,7 +140,7 @@ Obrigatório: (1) categoria; (2) evidência; (3) causa raiz provável (1 a 3 hip
 3. No relatório: estado medido (`git status --short`; `grep -rnE "\.(only|skip)\(|@focus" cypress/e2e cypress/support`), P0/P1 só pelos títulos da tabela `ROADMAP.md` §2.
 
 ### 6.2 `atualiza-context`
-- Contagens só em `PROJECT_CONTEXT.md` §1 e `ROADMAP.md` §1; inventário em §10.x (`L:` por Grep de `Scenario`/`it(`); README `## 🚀 Features & Scope` quando a cobertura mudar.
+- Contagens só em `PROJECT_CONTEXT.md` §1 e `ROADMAP.md` §1; inventário em §10.x (`L:` por Grep de `Scenario`/`it(`); README `## 🧪 Test Distribution` e linha de resumo quando a cobertura mudar (`[R-README]`).
 - Homologação/validação → `LOGS.md` §1 (1 linha). Entrega → `LOGS.md` §2 (≤ 3 linhas).
 - Antes de encerrar: Grep de `.only`/`@focus` nos arquivos da sessão; linha em `ROADMAP.md` §4 se não houver commit; `npm run docs:lint`.
 
@@ -209,3 +210,28 @@ Obrigatório: (1) categoria; (2) evidência; (3) causa raiz provável (1 a 3 hip
 - **Filtro `"API REST"` não pega a suíte BDD (2026-12-10, leitura de código):** a Feature ativa se chama `REST API - Users Endpoint Tests` (`4.user_api.feature:2`); só o legado usa `API REST - ...`. Logo os 4 cenários de API do BDD geram screenshot `PASS-*` vazio. Regra: ao renomear suíte/Feature, conferir o filtro do `afterEach`. Backlog: `ROADMAP.md` P2-06.
 - **Um handler por evento Node (2026-12-11, P2-08.03, código ainda não commitado):** o Cypress guarda só o último `on('before:run'|'after:spec'|'after:run')`; cucumber e mochawesome já ouvem esses eventos → regra: `setupNodeEvents` envolve o `on` com `cypress-on-fix` antes de registrar qualquer handler; conferir que o relatório HTML ainda é gerado.
 - Reporters: `cypress-multi-reporters` → Mochawesome (`cypress/reports/html/`, `report_[datetime]`) + JUnit (`cypress/reports/junit/results-[hash].xml`). `npm test` apaga os relatórios anteriores no `pretest`.
+
+---
+
+## 7. Padrão do README público `[R-README]`
+> Decisão do operador em 2026-12-11. Um padrão único para os 7 repositórios do portfólio (`cypress-enterprise-suite`, `qa-cypress-portfolio`, `playwright-e2e-portfolio`, `selenium-java-cucumber-suite`, `mobile-appium-cucumber-suite`, `desktop-appium-delphi-suite`, `agents-context-framework`) e para o README de perfil `Kal9941/Kal9941`. Mudar o padrão = mudar em todos os repositórios na mesma rodada de PRs, nunca em um só.
+
+- **Idioma:** o README é em inglês (os títulos de seção abaixo ficam em inglês). Código em pt-BR → a "Language Note" de uma linha logo depois da linha de resumo.
+- **Título:** `# <emoji> <Nome do projeto> — <escopo em uma linha>`. Sem versão no título: versão fica no Roadmap.
+- **Badges** (`style=for-the-badge`, um por linha, nesta ordem): (1) status do CI ao vivo, `img.shields.io/github/actions/workflow/status/Kal9941/<repo>/<workflow>.yml?branch=main&label=CI`, só quando o CI roda em runner hospedado do GitHub (nunca badge estático que pareça status); (2) ferramenta principal com a versão do `package.json`/`pom.xml`; (3) linguagem ou runtime; (4) no máximo 2 diferenciais; (5) `AI Governance-ACF` por último, com link para `#-ai-agent-governance-agents` (quando existe `.agents/`).
+- **Linha de resumo** abaixo dos badges: `> **<N> tests · <M> executions** · <alvos> · <uma frase de escopo>`. N = contagem canônica (`PROJECT_CONTEXT.md` §1); M só quando a suíte roda em mais de um navegador ou dispositivo. Nunca "CI verde" em texto: o badge mostra.
+- **Seções em ordem fixa** (as opcionais podem faltar, nunca trocar de lugar): `⚡ Executive Summary` → `🔍 Code Tour` → `🏗️ Architecture` → `🧪 Test Distribution` → `🩺 Failure Diagnostics` (opcional) → `⚙️ Getting Started` → `🔄 CI/CD` → `🤖 AI Agent Governance (`.agents/`)` (quando existe `.agents/`) → `🔮 Roadmap` (opcional) → `👤 Author`. Qualquer outro conteúdo entra como `###` dentro da seção mais próxima.
+- **Executive Summary:** tabela `| Capability | Implementation | Result |`, de 5 a 8 linhas. Result = fato medido (contagem, antes → depois, limite) com a fonte em `.agents/` ou no CI. Número sem medição não entra.
+- **Tom:** fatos no lugar de adjetivos. Nunca "production-grade", "enterprise-grade", "state-of-the-art", "world-class", "rarest", "comprehensive", "zero <x>", "self-healing", "ROI".
+- **Test Distribution:** uma linha por spec/feature com a contagem; a linha **Total** é igual ao `PROJECT_CONTEXT.md` §1. O inventário teste a teste fica no `PROJECT_CONTEXT.md`, não no README.
+- **AI Agent Governance:** um parágrafo + a tabela dos 4 arquivos (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `LOGS.md`) + as skills e o comando do lint de docs.
+- **Author** (idêntico em todos os repositórios, caractere a caractere):
+  ```
+  **Klismam Monteiro** — QA Automation Engineer
+  * **LinkedIn:** [klismam-monteiro](https://www.linkedin.com/in/klismam-monteiro-17bb37201)
+  * **GitHub:** [@Kal9941](https://github.com/Kal9941)
+  * **Email:** [klismammonteiro1994@gmail.com](mailto:klismammonteiro1994@gmail.com)
+  ```
+  Depois, uma linha de licença: repositórios com alvo público `**License:** distributed under the MIT License — see [LICENSE](LICENSE).`; repositórios que testam sistemas reais e licenciados (`cypress-enterprise-suite`, `mobile-appium-cucumber-suite`, `desktop-appium-delphi-suite`) `**License:** published for portfolio review only; no license is granted to reuse this code.` e nenhum arquivo `LICENSE`.
+- **Privacidade:** nenhum nome de empresa, cliente ou produto do sistema real, nenhuma URL, host, credencial ou dado pessoal real, nenhum print com dado real.
+- **Sincronização (`[R-SYNC]`):** mudou a contagem → linha de resumo, Executive Summary e total da Test Distribution no mesmo turno, e o resumo do turno avisa o operador que a tabela "Production Implementations" do `agents-context-framework` e o README de perfil `Kal9941/Kal9941` precisam do número novo (outros repositórios: nunca editados daqui). Subiu a versão da ferramenta → badge. Mudou o CI → seção CI/CD e badge.
