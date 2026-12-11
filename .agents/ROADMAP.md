@@ -3,7 +3,7 @@
 > **Atualizado:** 2026-12-11 · **Como ler:** quente até `<!-- fim-quente -->` — §1 números, §2 tabela do backlog (título + 1 linha), §3 ponteiro, §4 multi-sessão. Frio: §5 corpo de cada item (abrir por `Grep "#### P1-01"`). Histórico de validações e entregas: `LOGS.md`.
 
 ## 1. Status
-- **63 blocos de teste** — 42 Scenarios BDD ativos em `npm test` (`1.login` 12 · `2.cart` 6 · `3.checkout` 5 · `4.user_api` 7 · `5.inventory` 5 · `6.storage` 4 · `7.node_files` 3) + 21 `it()` legados em `v1_legacy/`, preservados e excluídos do run padrão. Mesma fonte de `PROJECT_CONTEXT.md` §1.
+- **70 blocos de teste** — 49 Scenarios BDD ativos em `npm test` (`1.login` 12 · `2.cart` 6 · `3.checkout` 5 · `4.user_api` 7 · `5.inventory` 5 · `6.storage` 4 · `7.node_files` 3 · `8.network` 7) + 21 `it()` legados em `v1_legacy/`, preservados e excluídos do run padrão. Mesma fonte de `PROJECT_CONTEXT.md` §1.
 - Exceções ativas (`.only`/`.skip`/`@focus`, desativados, vermelhos propositais): nenhuma (Grep em `cypress/e2e/` e `cypress/support/`, 2026-12-10).
 - Versão do projeto: v4.0.0 (`package.json`). Releases: tags `v1.0.0`…`v4.0.0` no GitHub (`LOGS.md` §2).
 
@@ -15,11 +15,12 @@
 | ID | Item | Resumo | Detalhe |
 |---|---|---|---|
 | P1-02 | Erro de API para `userId` inexistente | `PUT`/`DELETE` só cobrem o caminho positivo | §5 P1-02 |
-| P1-03 | Usuários alternativos do SauceDemo | `locked_out_user` coberto; faltam `problem_user`, `performance_glitch_user`, `error_user`, `visual_user` | §5 P1-03 |
+| P1-03 | Usuários alternativos do SauceDemo | `locked_out_user` e `error_user` (relatório de erro, `8.network`) cobertos; faltam `problem_user`, `performance_glitch_user`, `visual_user` | §5 P1-03 |
 | P1-04 | Migrar `cy.get` diretos de `2.cart.steps.js` | POM estrito: mover para Page Object | §5 P1-04 |
 | P2-03 | k6 com `POST`/`PUT`/`DELETE` | carga hoje cobre só `GET /users` | §5 P2-03 |
 | P2-04 | Testes de contrato (schema) da API | trocar asserções pontuais por schema (`ajv`/`zod`) | §5 P2-04 |
 | P2-09 | Cypress quebra no Chrome: `* is not a valid URL` | `npm test -- --browser chrome` morre na spec `2.cart`; bloqueia P2-08.12 | §5 P2-09 |
+| P2-11 | Spec ~30 s mais lenta sem falha | 2 rodadas (`5.inventory`, `3.checkout`): tempo fora dos cenários; hipótese: screenshot engolido pelo guard | §5 P2-11 |
 | P2-08 | Release v5.0.0 — vitrine de recursos do Cypress | 7 fases/PRs; fecha P2-01, P2-02, P2-06 e P2-07 | §5 P2-08 |
 | P2-08.01 | ✅ F1 · Comandos customizados | `getByTestId` (query), `texts` (child), `login` (parent), overwrite do `type` | plano Task 1 |
 | P2-08.02 | ✅ F1 · Tags, filtro e retries | `@smoke`/`@regression`/`@api`; `npm test` exclui `@visual`; `retries` 2/0 | plano Task 2 |
@@ -27,7 +28,7 @@
 | P2-08.04 | ✅ F2 · `cy.session` no background | login cacheado em 2/3/5 sem vazar carrinho (36 s → 23 s); fechou P2-01 | plano Task 4 |
 | P2-08.05 | ✅ F2 · `6.storage.feature` | `localStorage['cart-contents']` e cookie `session-username` (4 cenários) | plano Task 5 |
 | P2-08.06 | ✅ F2 · `7.node_files.feature` | `cy.task`, `readFile`/`writeFile`, `cy.exec`, fixture com alias (3 cenários) | plano Task 6 |
-| P2-08.07 | F3 · `8.network.feature` `@mocked` | `cy.intercept`: spy, stub, 404/500, delay, modificar resposta; reescreve `[R-MOCK]` | plano Task 7 |
+| P2-08.07 | ✅ F3 · `8.network.feature` `@mocked` | `cy.intercept`: spy, stub, 404/500, delay, modificar resposta (7 cenários); `[R-MOCK]` reescrita | plano Task 7 |
 | P2-08.08 | F4 · `9.responsive.feature` | `cy.viewport` em iphone-x, ipad-2 e macbook-15 | plano Task 8 |
 | P2-08.09 | F4 · `10.interactions.feature` | `cy.press`, `.within`, `.each`, `.invoke`/`.its`, `.trigger` | plano Task 9 |
 | P2-08.10 | F5 · `11.accessibility.feature` `@a11y` | `cypress-axe` com violações conhecidas listadas | plano Task 10 |
@@ -79,6 +80,9 @@
 
 #### P2-09 · Cypress quebra no Chrome: `* is not a valid URL`
 - 2026-12-11: `npm test -- --browser chrome` (Cypress 15.19, Chrome local) aborta o processo inteiro ao abrir `2.cart.feature` (2 de 5) com `Error: * is not a valid URL` no lado Node do Cypress (stack `<embedded>`), 3/3 rodadas; nenhum cenário falha, o runner morre. Não investigado: suspeitas a medir — `chromeWebSecurity: false`, versão do Chrome × Cypress 15.19, `cypress-on-fix`/eventos novos da Task 3 (rodar no Chrome com a árvore de `main` para separar). Bloqueia a matriz de navegadores (P2-08.12).
+
+#### P2-11 · Spec ~30 s mais lenta sem falha
+- 2026-12-11: `npm test` com 1 spec por rodada ~30 s acima do normal (`5.inventory` 35 s; `3.checkout` 39 s), com cenários somando < 8 s no JUnit, nenhuma falha e todos os `PASS-*` gravados. Hipótese (não provada): `cy.screenshot()` do `afterEach` estoura os 30 s, o guard engole e o arquivo é escrito depois. Medir antes de mexer: logar duração da captura (`after:screenshot`) ou baixar o `timeout` do screenshot e ver se o atraso cai.
 
 #### P2-08 · Release v5.0.0 — vitrine de recursos do Cypress
 - Objetivo (operador, 2026-12-11): mostrar a recrutadores o repertório máximo do Cypress. Abordagem C: infra transversal na suíte atual + features `6`–`12` só para recursos que pedem cenário próprio + índice "Recurso → arquivo + cenário" no README. Fim da paridade 1:1 com o `playwright-e2e-portfolio`.
