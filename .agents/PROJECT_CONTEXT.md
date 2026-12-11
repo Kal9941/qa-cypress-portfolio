@@ -33,9 +33,10 @@ Contagem estrita de blocos `Scenario` (BDD) e `it()` (legado):
 | `3.checkout.feature` | 5 | Checkout | BDD ativo |
 | `4.user_api.feature` | 7 | API REST `/users` | BDD ativo |
 | `5.inventory.feature` | 5 | Catálogo, ordenação, logout | BDD ativo |
-| **Subtotal BDD (executado por `npm test`)** | **35** | | paridade funcional com `playwright-e2e-portfolio` (login 12 · inventory 5 · cart 6 · checkout 5 · API 7) |
+| `6.storage.feature` | 4 | localStorage e cookie de sessão (v5) | BDD ativo |
+| **Subtotal BDD (executado por `npm test`)** | **39** | | 35 de paridade com `playwright-e2e-portfolio` (login 12 · inventory 5 · cart 6 · checkout 5 · API 7) + 4 da vitrine v5 (storage) |
 | `v1_legacy/*.cy.js` (4 arquivos) | 21 | espelho 1:1 dos 21 cenários da v2/v3 | excluído do run padrão por `excludeSpecPattern` |
-| **Total no repositório** | **56** | | |
+| **Total no repositório** | **60** | | |
 
 Estado atual de exceções (desativados, `.only`/`.skip`): ver `ROADMAP.md` §1. Histórico: `LOGS.md` §1.
 
@@ -58,6 +59,7 @@ cypress/
 │   ├── 3.checkout.feature       # BDD — Fluxo de checkout (5 cenários)
 │   ├── 4.user_api.feature       # BDD — CRUD REST API (7 cenários)
 │   ├── 5.inventory.feature      # BDD — Catálogo, ordenação e logout (5 cenários)
+│   ├── 6.storage.feature        # BDD — localStorage e cookie de sessão (4 cenários)
 │   └── v1_legacy/                # Specs .cy.js tradicionais — EXCLUÍDAS do run padrão
 ├── pages/                        # Page Object Model — locators + ações de UI
 │   ├── 1.LoginPage.js
@@ -168,6 +170,7 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 | `3.checkout.feature` | §10.3 | 5 | Checkout | SauceDemo checkout |
 | `4.user_api.feature` | §10.4 | 7 | API REST | `GET/POST/PUT/PATCH/DELETE /users` |
 | `5.inventory.feature` | §10.6 | 5 | Catálogo, ordenação, logout | SauceDemo inventário |
+| `6.storage.feature` | §10.7 | 4 | localStorage, cookie de sessão | SauceDemo inventário/carrinho |
 | `v1_legacy/*.cy.js` | §10.5 | 21 | espelho legado (fora do `npm test`) | idem |
 
 ### 10.1 `1.login.feature` — Authentication & Security Tests
@@ -251,3 +254,13 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 | 3 | L:18 | Should sort products by price from high to low | Ativo |
 | 4 | L:22 | Should sort products by name from Z to A | Ativo |
 | 5 | L:26 | Should log out and return to the login page | Ativo |
+
+### 10.7 `6.storage.feature` — Browser Storage & Session Cookie Tests
+> Sem sessão cacheada. Ids do carrinho medidos em 2026-12-11 e gravados em `fixtures/products.json` (`id`).
+
+| # | Local | Nome | Status |
+|---|---|---|---|
+| 1 | L:9 | Should render cart items seeded directly in localStorage | Ativo |
+| 2 | L:18 | Should persist the cart in localStorage after adding items through the UI | Ativo |
+| 3 | L:25 | Should redirect to login when the session cookie is removed | Ativo |
+| 4 | L:33 | Should open the inventory when the session cookie is set manually | Ativo |

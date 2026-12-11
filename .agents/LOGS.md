@@ -5,6 +5,7 @@
 
 ## 1. Validações e incrementos
 > Uma linha por evento, mais recente primeiro: `- <AAAA-MM-DD> (<sessão>) · <arquivo/identificadores> · Issue/PR · resultado`.
+- 2026-12-11 · Task 5 · `6.storage.feature` 4/4 (RED por steps indefinidos antes); ids de `cart-contents` medidos pela UI (backpack 4, bike light 0, bolt 1, fleece 5, onesie 2, red 3); `npm test` 39/39.
 - 2026-12-11 · Task 4 · features 2/3/5: baseline 16/16 em 36 s → 16/16 em 23 s com `cy.session`; vazamento de carrinho coberto pelo cenário 4 de `2.cart` (clica "add" da mochila deixada no cenário 3).
 - 2026-12-11 · Task 3 (P2-07/P2-10) · Electron/Windows: vídeo off 3/3 verdes (antes 2/3 vermelhas com vídeo); P2-10 reproduzido com `timeout: 1` no screenshot e zerado pelo guard; prova de falha (cenário `@focus` temporário, removido) gerou screenshot por tentativa, vídeo e `.txt`; `npm test` 3× 35/35.
 - 2026-12-10 · 14 cenários novos (v4.0) · `npx cypress run` Electron: 35/35 na rodada completa final; sonda negativa (`taxRate` 0.09) derruba só o cenário de totais; 1 rodada anterior com timeout do `cy.screenshot()` no `afterEach` (`ROADMAP.md` P2-07).

@@ -1,3 +1,5 @@
+const SESSION_COOKIE = 'session-username';
+
 class LoginPage {
   elements = {
     usernameInput: () => cy.getByTestId('username'),
@@ -20,6 +22,15 @@ class LoginPage {
   visitWithoutSession(path) {
     cy.clearCookies();
     this.visitProtected(path);
+  }
+
+  // The app treats the `session-username` cookie as the whole session (no server-side state)
+  setSessionCookie(username) {
+    cy.setCookie(SESSION_COOKIE, username);
+  }
+
+  clearSessionCookie() {
+    cy.clearCookie(SESSION_COOKIE);
   }
 
   login(username, password) {
