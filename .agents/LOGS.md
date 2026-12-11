@@ -5,6 +5,7 @@
 
 ## 1. Validações e incrementos
 > Uma linha por evento, mais recente primeiro: `- <AAAA-MM-DD> (<sessão>) · <arquivo/identificadores> · Issue/PR · resultado`.
+- 2026-12-11 · Task 6 · `7.node_files` 3/3 (RED antes); `npm test` 42/42. Observação: `5.inventory` levou 35 s numa rodada (cenários < 3 s; tempo fora dos testes, todos os `PASS-*` gravados) — não reproduzido, sem falha.
 - 2026-12-11 · Task 5 · `6.storage.feature` 4/4 (RED por steps indefinidos antes); ids de `cart-contents` medidos pela UI (backpack 4, bike light 0, bolt 1, fleece 5, onesie 2, red 3); `npm test` 39/39.
 - 2026-12-11 · Task 4 · features 2/3/5: baseline 16/16 em 36 s → 16/16 em 23 s com `cy.session`; vazamento de carrinho coberto pelo cenário 4 de `2.cart` (clica "add" da mochila deixada no cenário 3).
 - 2026-12-11 · Task 3 (P2-07/P2-10) · Electron/Windows: vídeo off 3/3 verdes (antes 2/3 vermelhas com vídeo); P2-10 reproduzido com `timeout: 1` no screenshot e zerado pelo guard; prova de falha (cenário `@focus` temporário, removido) gerou screenshot por tentativa, vídeo e `.txt`; `npm test` 3× 35/35.
@@ -13,6 +14,7 @@
 
 ## 2. Log Executivo de Entregas (mais recente primeiro)
 > Item entregue do backlog vira ≤ 3 linhas aqui (data, PR, resultado, o que cobre) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-11 · **P2-08.05/06 (v5 F2, Tasks 5–6)** · `6.storage.feature` (4) e `7.node_files.feature` (3, task `readCatalogFromDisk`); `countFiles` do plano não criada (nenhum cenário a usaria). 42 cenários BDD.
 - 2026-12-11 · **P2-08.04 (v5 F2, Task 4)** · `cy.loginBySession` (`cy.session` + `validate` do cookie `session-username`) no Background das features 2/3/5; `1.login` sem cache. Fecha P2-01.
 - 2026-12-11 · **P2-08.03 (v5 F1, Task 3)** · evidência em falha (screenshot nativo + `.txt` de diagnóstico), `PASS-*` só UI/headless e à prova de hang (`cy.once('fail')`), vídeo por flag, eventos Node com `cypress-on-fix`. Fecha P2-02, P2-06, P2-07 e P2-10.
 - 2026-12-10 · **v4.0.0** · paridade funcional com `playwright-e2e-portfolio`: 21 → 35 cenários BDD (+2 login, +5 `5.inventory`, +1 cart, +3 checkout, +3 API), oráculo `fixtures/products.json`, `5.InventoryPage.js`. Entregues P0-01 (checkout multi-item), P1-01 (campos obrigatórios parciais), P2-05 (`example.json` removido); P1-03 parcial (`locked_out_user`).

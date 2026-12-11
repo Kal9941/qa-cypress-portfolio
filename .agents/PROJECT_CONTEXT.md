@@ -34,9 +34,10 @@ Contagem estrita de blocos `Scenario` (BDD) e `it()` (legado):
 | `4.user_api.feature` | 7 | API REST `/users` | BDD ativo |
 | `5.inventory.feature` | 5 | Catálogo, ordenação, logout | BDD ativo |
 | `6.storage.feature` | 4 | localStorage e cookie de sessão (v5) | BDD ativo |
-| **Subtotal BDD (executado por `npm test`)** | **39** | | 35 de paridade com `playwright-e2e-portfolio` (login 12 · inventory 5 · cart 6 · checkout 5 · API 7) + 4 da vitrine v5 (storage) |
+| `7.node_files.feature` | 3 | `cy.writeFile`/`readFile`, `cy.task`, `cy.exec` (v5) | BDD ativo |
+| **Subtotal BDD (executado por `npm test`)** | **42** | | 35 de paridade com `playwright-e2e-portfolio` (login 12 · inventory 5 · cart 6 · checkout 5 · API 7) + 7 da vitrine v5 (storage 4 · node/arquivos 3) |
 | `v1_legacy/*.cy.js` (4 arquivos) | 21 | espelho 1:1 dos 21 cenários da v2/v3 | excluído do run padrão por `excludeSpecPattern` |
-| **Total no repositório** | **60** | | |
+| **Total no repositório** | **63** | | |
 
 Estado atual de exceções (desativados, `.only`/`.skip`): ver `ROADMAP.md` §1. Histórico: `LOGS.md` §1.
 
@@ -60,6 +61,7 @@ cypress/
 │   ├── 4.user_api.feature       # BDD — CRUD REST API (7 cenários)
 │   ├── 5.inventory.feature      # BDD — Catálogo, ordenação e logout (5 cenários)
 │   ├── 6.storage.feature        # BDD — localStorage e cookie de sessão (4 cenários)
+│   ├── 7.node_files.feature     # BDD — cy.task, arquivos e cy.exec (3 cenários)
 │   └── v1_legacy/                # Specs .cy.js tradicionais — EXCLUÍDAS do run padrão
 ├── pages/                        # Page Object Model — locators + ações de UI
 │   ├── 1.LoginPage.js
@@ -171,6 +173,7 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 | `4.user_api.feature` | §10.4 | 7 | API REST | `GET/POST/PUT/PATCH/DELETE /users` |
 | `5.inventory.feature` | §10.6 | 5 | Catálogo, ordenação, logout | SauceDemo inventário |
 | `6.storage.feature` | §10.7 | 4 | localStorage, cookie de sessão | SauceDemo inventário/carrinho |
+| `7.node_files.feature` | §10.8 | 3 | Node task, arquivos, shell | disco local (`cypress/reports/`) |
 | `v1_legacy/*.cy.js` | §10.5 | 21 | espelho legado (fora do `npm test`) | idem |
 
 ### 10.1 `1.login.feature` — Authentication & Security Tests
@@ -264,3 +267,12 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 | 2 | L:18 | Should persist the cart in localStorage after adding items through the UI | Ativo |
 | 3 | L:25 | Should redirect to login when the session cookie is removed | Ativo |
 | 4 | L:33 | Should open the inventory when the session cookie is set manually | Ativo |
+
+### 10.8 `7.node_files.feature` — Node Tasks, Files & Shell Tests
+> Task `readCatalogFromDisk` em `cypress.config.js`; resumo do carrinho gravado em `cypress/reports/cart-summary.json`.
+
+| # | Local | Nome | Status |
+|---|---|---|---|
+| 1 | L:7 | Should write the cart summary to disk and read it back | Ativo |
+| 2 | L:15 | Should load the product catalog through a Node task | Ativo |
+| 3 | L:19 | Should run a shell command and read its output | Ativo |

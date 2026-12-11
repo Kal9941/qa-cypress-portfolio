@@ -3,7 +3,7 @@
 > **Atualizado:** 2026-12-11 · **Como ler:** quente até `<!-- fim-quente -->` — §1 números, §2 tabela do backlog (título + 1 linha), §3 ponteiro, §4 multi-sessão. Frio: §5 corpo de cada item (abrir por `Grep "#### P1-01"`). Histórico de validações e entregas: `LOGS.md`.
 
 ## 1. Status
-- **60 blocos de teste** — 39 Scenarios BDD ativos em `npm test` (`1.login` 12 · `2.cart` 6 · `3.checkout` 5 · `4.user_api` 7 · `5.inventory` 5 · `6.storage` 4) + 21 `it()` legados em `v1_legacy/`, preservados e excluídos do run padrão. Mesma fonte de `PROJECT_CONTEXT.md` §1.
+- **63 blocos de teste** — 42 Scenarios BDD ativos em `npm test` (`1.login` 12 · `2.cart` 6 · `3.checkout` 5 · `4.user_api` 7 · `5.inventory` 5 · `6.storage` 4 · `7.node_files` 3) + 21 `it()` legados em `v1_legacy/`, preservados e excluídos do run padrão. Mesma fonte de `PROJECT_CONTEXT.md` §1.
 - Exceções ativas (`.only`/`.skip`/`@focus`, desativados, vermelhos propositais): nenhuma (Grep em `cypress/e2e/` e `cypress/support/`, 2026-12-10).
 - Versão do projeto: v4.0.0 (`package.json`). Releases: tags `v1.0.0`…`v4.0.0` no GitHub (`LOGS.md` §2).
 
@@ -26,7 +26,7 @@
 | P2-08.03 | ✅ F1 · Evidência e eventos Node | `PASS-*` à prova de hang, screenshot + `.txt` em falha, vídeo por flag, `cypress-on-fix`; fechou P2-02/06/07/10 | plano Task 3 |
 | P2-08.04 | ✅ F2 · `cy.session` no background | login cacheado em 2/3/5 sem vazar carrinho (36 s → 23 s); fechou P2-01 | plano Task 4 |
 | P2-08.05 | ✅ F2 · `6.storage.feature` | `localStorage['cart-contents']` e cookie `session-username` (4 cenários) | plano Task 5 |
-| P2-08.06 | F2 · `7.node_files.feature` | `cy.task`, `readFile`/`writeFile`, `cy.exec`, fixture com alias | plano Task 6 |
+| P2-08.06 | ✅ F2 · `7.node_files.feature` | `cy.task`, `readFile`/`writeFile`, `cy.exec`, fixture com alias (3 cenários) | plano Task 6 |
 | P2-08.07 | F3 · `8.network.feature` `@mocked` | `cy.intercept`: spy, stub, 404/500, delay, modificar resposta; reescreve `[R-MOCK]` | plano Task 7 |
 | P2-08.08 | F4 · `9.responsive.feature` | `cy.viewport` em iphone-x, ipad-2 e macbook-15 | plano Task 8 |
 | P2-08.09 | F4 · `10.interactions.feature` | `cy.press`, `.within`, `.each`, `.invoke`/`.its`, `.trigger` | plano Task 9 |
