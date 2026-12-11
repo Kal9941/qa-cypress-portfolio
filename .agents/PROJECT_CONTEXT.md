@@ -281,7 +281,7 @@ Config relevante (`cypress.config.js`): `specPattern` = `cypress/e2e/*.feature` 
 | 3 | L:19 | Should run a shell command and read its output | Ativo |
 
 ### 10.9 `8.network.feature` — Network Interception Tests (`@mocked`)
-> Cache HTTP desligado por cenário (Chromium); stub em `fixtures/stub-product.png` (40×30).
+> Cache HTTP desligado por cenário (Chromium, CDP) ou por preferência (Firefox); stub em `fixtures/stub-product.png` (40×30). Verde em Electron, Chrome, Edge e Firefox.
 
 | # | Local | Nome | Status |
 |---|---|---|---|

@@ -5,12 +5,18 @@ class CartPage {
     cartBadge: () => cy.get('[data-test="shopping-cart-badge"]'),
     cartContainer: () => cy.get('#shopping_cart_container'),
     checkoutButton: () => cy.get('[data-test="checkout"]'),
+    continueShoppingButton: () => cy.get('[data-test="continue-shopping"]'),
     removeBackpackButton: () => cy.get('[id="remove-sauce-labs-backpack"]'),
     itemNames: () => cy.get('[data-test="inventory-item-name"]')
   };
 
   openCart() {
     this.elements.cartContainer().click();
+  }
+
+  // Client-side navigation back to the inventory (no full page load)
+  continueShopping() {
+    this.elements.continueShoppingButton().click();
   }
 
   clickCheckout() {
