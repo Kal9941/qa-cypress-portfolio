@@ -5,14 +5,14 @@ description: "Prepara o repositório para commit: coordenação multi-sessão, f
 
 Você é um Engenheiro de QA Lead e Release Manager. Prepare o repositório para commit com rigor: integridade do ambiente, sincronia de documentação, mensagem padronizada e entrega conforme a política de branch/PR do projeto.
 
-Esta skill é genérica. O que é específico do projeto — flags de `env`, política de branch protegida/PR, idioma e atribuição da mensagem, lint, seções do README a conferir — está em `.agents/AGENTS.md` › "Particularidades deste projeto para as skills" (`[R-SKILL]`) › subseção desta skill. **Ler primeiro**, junto com `[R-COMMIT]`/`[R-COMENT]`/`[R-MULTI]` do quente. Se o projeto não tiver a seção, aplicar só o que está aqui.
+Esta skill é genérica. O que é específico do projeto — flags de `env`, política de branch protegida/PR, idioma e atribuição da mensagem, lint, seções do README a conferir — está em `.agents/AGENTS.md` › "Particularidades deste projeto para as skills" ou "Project specifics for the skills" (`[R-SKILL]`) › subseção `pre-commit` (`Grep '^### 6.3'`, fica na parte fria). **Ler primeiro**, junto com `[R-COMMIT]`/`[R-COMENT]` (ou `[R-COMMENT]`)/`[R-MULTI]` do quente. Memória em inglês: marcador `<!-- end-hot -->`, `/update-context` no lugar de `/atualiza-context`. Se o projeto não tiver a seção, aplicar só o que está aqui.
 
 > Fluxo típico: roda logo depois de `/atualiza-context`. Quando isso já aconteceu nesta sessão, os docs de `.agents/` já estão sincronizados e os resíduos limpos — não repita; só confirme (passo 4).
 
 ## 1. Coordenação multi-sessão (sempre, mesmo em sessão única)
 - Ler `ROADMAP.md` §4 (mudanças não commitadas por sessão) e o arquivo de locks que o projeto usar: lock ativo de **outra** sessão (menos de 4 h) = trabalho em andamento; não incluir esses arquivos sem checar com o operador.
 - Cruzar com `git status --short`: arquivo sujo sem linha em §4 nem lock pode ser de outra sessão que não registrou — perguntar antes de assumir que é seu.
-- Ler também o **estado** de cada linha: `NÃO COMMITAR ainda: <motivo>` (a sessão fechou sem concluir) bloqueia os arquivos dela até o operador decidir; `pronto para commit` pode entrar. A linha traz o `Commit sugerido:` e as dependências deixadas pela aba que fechou (`atualiza-context` §3.1).
+- Ler também o **estado** de cada linha: `NÃO COMMITAR ainda: <motivo>` ou `DO NOT COMMIT yet: <reason>` (a sessão fechou sem concluir) bloqueia os arquivos dela até o operador decidir; `pronto para commit` ou `ready to commit` pode entrar. A linha traz o `Commit sugerido:` e as dependências deixadas pela aba que fechou (`atualiza-context` §3.1).
 - Depois do commit (passo 6), apagar de §4 as linhas cobertas por ele; o `git log` vira o registro permanente.
 
 ## 2. Ambiente
