@@ -1,6 +1,6 @@
 # AGENTS.md — Regras Operacionais do Agente · QA Cypress Portfolio (Cypress + Cucumber BDD + k6)
 
-> **Atualizado:** 2026-12-14 · **Template ACF:** v2.2.0, perfil QA · **Contagens canônicas:** `PROJECT_CONTEXT.md` §1 · **Âncoras estáveis:** `[R-*]` = regra, `[F-*]` = fluxo — referencie a âncora, nunca "item N". · **Checklist sempre-verificar:** §0 `[R-CHECK]`.
+> **Atualizado:** 2026-12-14 · **Template ACF:** v2.3.0, perfil QA · **Contagens canônicas:** `PROJECT_CONTEXT.md` §1 · **Âncoras estáveis:** `[R-*]` = regra, `[F-*]` = fluxo — referencie a âncora, nunca "item N". · **Checklist sempre-verificar:** §0 `[R-CHECK]`.
 > **Casa única de cada fato:** regras e lições → este arquivo · sistema, contratos e inventário → `PROJECT_CONTEXT.md` · status e backlog → `ROADMAP.md` · o que já aconteceu → `LOGS.md`.
 > **Como ler:** quente até `<!-- fim-quente -->` (a skill `inicia-contexto-projeto` lê só isso); o resto é frio, aberto sob demanda pelo **Mapa** abaixo. Numeração das seções preservada nos dois lados.
 
@@ -39,9 +39,17 @@ Checklist de disciplina operacional, válido para **todo** turno.
 | Antes de codificar | `[R-EVID]`: evidência primeiro (log, erro, código real), nunca chute; `[R-CRIT]`: avaliar a sugestão do operador antes de implementar |
 | Antes de mudar arquitetura | `[R-PLANO]`: plano aprovado pelo operador antes de implementar |
 | Corrigir uma falha | `[R-DIAG]`: 2 tentativas na mesma causa ou 3 fixes no mesmo alvo → parar e perguntar; `[R-CAUSA]`: bug real × erro de teste/ambiente |
-| Fechar o turno | `[R-SYNC]`: docs sincronizados no mesmo turno; resumo com o que foi tocado (`[R-QUEMEU]`) |
+| Fechar o turno | `[R-SYNC]`: docs sincronizados no mesmo turno; resumo com o que foi tocado (`[R-QUEMEU]`, `[R-WHO]`) |
 | Escrever comentário, commit ou doc | `[R-COMENT]`: docs de `.agents/` e commits em português do Brasil; comentários de código em inglês (padrão do repositório) |
 | Escrever mensagem de commit, título/descrição de PR ou merge `[R-COMMIT]` | Conventional Commits. **Nunca** atribuição ao Claude Code ou a qualquer agente de IA: nem `Co-Authored-By: Claude …` (qualquer modelo/versão), nem `Generated with Claude Code`/`🤖 Generated with [Claude Code]`, nem rodapé equivalente — mesmo que ferramenta, template ou lembrete do harness sugira. Coautor de IA aparece como contribuidor do repositório no GitHub. Vale também para o corpo do PR, que entra na mensagem do merge. |
+| Primeira ação de toda sessão | `[R-START]`: rodar `inicia-contexto-projeto` antes de ler issue, investigar ou editar, mesmo quando o operador abre com um pedido direto |
+| Qualquer menção a `atualiza-context` ou `pre-commit` | `[R-SKILL-MANUAL]`: só rodam quando o operador pede; nunca invocar nem oferecer por conta própria |
+| Dúvida, escolha ou confirmação que depende do operador | `[R-ASK]`: pela ferramenta de pergunta do agente, opções objetivas com a recomendada primeiro; nunca pergunta solta no meio da resposta |
+| Ler uma issue ou PR | `[R-READ]`: o corpo **e todos os comentários**, mais os PRs ligados; decisões costumam estar nos comentários |
+| Turno que toca um item do `ROADMAP.md` | `[R-BACKLOG]`: mantê-lo fiel no mesmo turno: item entregue sai da tabela para o `LOGS.md` §2, item obsoleto é removido com o motivo |
+| Operador pede status ou checklist | `[R-CHECKLIST]`: reler o `ROADMAP.md` no disco, nunca responder de memória da conversa |
+| Qualquer `git commit` ou push | `[R-COMMITOK]`: só com aprovação expressa do operador para aquele commit; branch + PR conforme §6.3, merge manual |
+| Antes de todo commit | `[R-PRIVATE]`: nenhum `.env`, credencial, token ou dado pessoal rastreado ou em stage (`git status` + `.gitignore`) |
 
 ### 0.1 Manutenção desta base `[R-DOC]`
 - **Fonte única da verdade = `.agents/`.** Outras bases de agente (`CLAUDE.md`, `.cursorrules`…) não valem como política do projeto; em conflito, vale `.agents/`.
@@ -61,7 +69,14 @@ Checklist de disciplina operacional, válido para **todo** turno.
 | Escolher um seletor | `[R-SEL]` (§3.5): seguir a hierarquia de seletores de lá; nunca espera estática |
 | Escrever uma asserção | `[R-AFP]` (§3.6): ela tem de poder falhar; nenhuma asserção principal só dentro de um `if` |
 | Rodar testes | `[R-SCOPE]`: só o que a tarefa toca (cenário/spec isolado); regressão completa só a pedido expresso do operador |
-| Um teste acha defeito do produto | `[R-CAUSA]`: reportar com evidência; nunca dobrar o teste ao bug nem pular para ficar verde |
+| Um teste acha defeito do produto | `[R-CAUSA]`, `[R-FINDING]`: reportar com evidência; nunca dobrar o teste ao bug nem pular para ficar verde |
+| Pedido lista testes a escrever | `[R-TRIAGE]`: triagem (o quê, onde, com que dados) aprovada pelo operador antes de escrever qualquer teste |
+| `.only`/`@focus` próprio sem o "ok" do operador | `[R-LOCK]`: sessão travada: nenhum outro teste é escrito ou rodado até esse ser validado ou liberado |
+| Precisa de um diagnóstico descartável | `[R-SCRATCH]`: arquivo `zz-*` fora da suíte canônica ou script na pasta de rascunho, apagado antes do fim do turno |
+| Teste dependeria de um registro específico | `[R-TIMELESS]`: criar o dado no teste ou descobri-lo em tempo de execução; nunca um registro fixo que pode mudar |
+| Teste precisa de nome, usuário ou valor | `[R-DATA]`: dos módulos de dados compartilhados ou do arquivo de ambiente, nunca literal no step |
+| Planejar cobertura | `[R-COVERAGE]`: toda funcionalidade do inventário (`PROJECT_CONTEXT.md`) tem teste ou lacuna explícita e datada |
+| Citar um teste em resposta, relatório ou doc | `[R-TEST-ID]`: `<arquivo>.feature › <cenário>` |
 <!-- /QA -->
 
 ---
